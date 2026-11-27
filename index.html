@@ -184,6 +184,8 @@
     border-radius: 50%; font-size: 1.5rem; background: #1c1c1c; border: 2px solid #ffcc00; margin: 0;
   }
 
+  .musikKnopf { right: 68px; }
+  .musikKnopf.aus { opacity: .35; }
   @media (max-width: 860px) { .app { padding-top: 70px; } }
 
   /* ============ CASINO-EFFEKTE ============ */
@@ -387,6 +389,7 @@
 <body>
 <div class="app">
   <button class="tonKnopf" id="tonKnopf" onclick="tonUmschalten()" title="Ton an">🔇</button>
+  <button class="tonKnopf musikKnopf" id="musikKnopf" onclick="musikUmschalten()" title="Musik">🎵</button>
 
   <!-- ===== BILDSCHIRM 0: Laden ===== -->
   <div class="screen active" id="screenLaden">
@@ -984,7 +987,7 @@ const SOUND = {
 function tonUmschalten() {
   tonAn = !tonAn;
   try { localStorage.setItem("ton", tonAn ? "an" : "aus"); } catch (e) {}
-  tonKnopfZeigen();
+  tonKnopfZeigen(); musikKnopfZeigen(); musikPruefen();
   if (tonAn) {
     ac();
     // Sprachausgabe auf Tablets "freischalten" (braucht einmal einen Fingertipp)
@@ -1010,13 +1013,103 @@ function sprechen(woerter) {
   if (!tonAn || !window.speechSynthesis || !woerter.length) return;
   if (!stimme) stimmeSuchen();
   speechSynthesis.cancel();
-  woerter.forEach(w => {
+  musikLeiser(true);
+  woerter.forEach((w, i) => {
     const u = new SpeechSynthesisUtterance(w);
     u.lang = "es-ES"; if (stimme) u.voice = stimme;
     u.rate = 0.85;
+    if (i === woerter.length - 1) u.onend = u.onerror = () => musikLeiser(false);
     speechSynthesis.speak(u);
   });
+  setTimeout(() => musikLeiser(false), 2500 * woerter.length);   // Sicherheitsnetz
 }
+
+// =====================================================
+// HINTERGRUNDMUSIK: leise Flamenco-Schleife (Am – G – F – E)
+// =====================================================
+let musikAn = true, musikTimer = null, musikGain = null, musikZeit = 0, musikSchritt = 0;
+try { musikAn = localStorage.getItem("musik") !== "aus"; } catch (e) {}
+const MUSIK_LAUTSTAERKE = 0.35;
+const ACHTEL = 60 / 96 / 2;                          // 96 Schläge pro Minute
+const midi = n => 440 * Math.pow(2, (n - 69) / 12);
+// 8 Takte: [Akkordtöne (MIDI), Melodie (4 Viertel, null = Pause)]
+const TAKTE = [
+  [[57, 60, 64], [76, null, 74, 72]],   // Am
+  [[55, 59, 62], [71, 72, 74, null]],   // G
+  [[53, 57, 60], [72, 71, 69, null]],   // F
+  [[52, 56, 59], [68, null, null, null]],  // E
+  [[57, 60, 64], [69, 72, 76, null]],   // Am
+  [[55, 59, 62], [74, 72, 71, null]],   // G
+  [[53, 57, 60], [69, 71, 72, null]],   // F
+  [[52, 56, 59], [71, 68, 64, null]]    // E
+];
+
+function musikTon(freq, zeit, dauer, vol, typ = "triangle") {
+  const a = audio, o = a.createOscillator(), g = a.createGain();
+  o.type = typ; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, zeit);
+  g.gain.exponentialRampToValueAtTime(vol, zeit + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, zeit + dauer);
+  o.connect(g).connect(musikGain); o.start(zeit); o.stop(zeit + dauer + 0.05);
+}
+function musikKlick(zeit, vol) {                    // Kastagnette
+  const a = audio;
+  if (!rauschPuffer) rauschen(0.001, { vol: 0.0001 });
+  const s = a.createBufferSource(); s.buffer = rauschPuffer;
+  const f = a.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 5000;
+  const g = a.createGain();
+  g.gain.setValueAtTime(vol, zeit); g.gain.exponentialRampToValueAtTime(0.0001, zeit + 0.04);
+  s.connect(f).connect(g).connect(musikGain); s.start(zeit); s.stop(zeit + 0.06);
+}
+function musikPlanen() {
+  while (musikZeit < audio.currentTime + 0.4) {
+    const takt = Math.floor(musikSchritt / 8) % TAKTE.length, achtel = musikSchritt % 8;
+    const [akkord, melodie] = TAKTE[takt];
+    // Arpeggio (gezupft)
+    const muster = [0, 1, 2, 1, 0, 1, 2, 1];
+    musikTon(midi(akkord[muster[achtel]] + 12), musikZeit, 0.45, 0.05);
+    // Bass auf 1 und 3
+    if (achtel === 0 || achtel === 4) musikTon(midi(akkord[0] - 12), musikZeit, 0.9, 0.09, "sine");
+    // Melodie auf den Vierteln
+    if (achtel % 2 === 0 && melodie[achtel / 2] !== null) musikTon(midi(melodie[achtel / 2]), musikZeit, 0.55, 0.045, "sine");
+    // Kastagnetten
+    if (achtel === 2 || achtel === 6) musikKlick(musikZeit, 0.05);
+    if (achtel === 7) musikKlick(musikZeit, 0.03);
+    musikZeit += ACHTEL; musikSchritt++;
+  }
+}
+function musikPruefen() {                            // startet/stoppt je nach Einstellung
+  const soll = tonAn && musikAn && !document.hidden;
+  if (soll && !musikTimer) {
+    if (!ac()) return;
+    musikGain = audio.createGain();
+    musikGain.gain.value = MUSIK_LAUTSTAERKE;
+    musikGain.connect(audio.destination);
+    musikZeit = audio.currentTime + 0.1;
+    musikTimer = setInterval(musikPlanen, 100);
+    musikPlanen();
+  } else if (!soll && musikTimer) {
+    clearInterval(musikTimer); musikTimer = null;
+    const g = musikGain; musikGain = null;
+    g.gain.setTargetAtTime(0, audio.currentTime, 0.05);
+    setTimeout(() => g.disconnect(), 400);
+  }
+}
+function musikLeiser(leise) {                        // während der Sprachausgabe leiser
+  if (musikGain) musikGain.gain.setTargetAtTime(leise ? MUSIK_LAUTSTAERKE * 0.15 : MUSIK_LAUTSTAERKE, audio.currentTime, 0.1);
+}
+function musikUmschalten() {
+  musikAn = !musikAn;
+  try { localStorage.setItem("musik", musikAn ? "an" : "aus"); } catch (e) {}
+  musikKnopfZeigen(); musikPruefen();
+}
+function musikKnopfZeigen() {
+  const k = document.getElementById("musikKnopf");
+  k.classList.toggle("aus", !musikAn || !tonAn);
+  k.title = musikAn ? "Musik aus" : "Musik an";
+}
+document.addEventListener("visibilitychange", musikPruefen);       // Tab im Hintergrund → Pause
+document.addEventListener("pointerdown", musikPruefen);            // Tablets brauchen einen Fingertipp
 
 // =====================================================
 // CASINO-EFFEKTE
@@ -1475,6 +1568,7 @@ function pruefen() {
 // =====================================================
 lauflichterBauen();
 tonKnopfZeigen();
+musikKnopfZeigen();
 for (let i = 0; i < 3; i++) {
   const feld = document.getElementById("eingabe" + i);
   feld.addEventListener("input", () => {
