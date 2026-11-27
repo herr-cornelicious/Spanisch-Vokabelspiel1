@@ -101,6 +101,36 @@
                  background: #22c55e; transition: width .1s linear, background .3s; }
   .timertext { position: relative; z-index: 1; display: block; text-align: center;
                line-height: 26px; font-weight: bold; color: #fff; text-shadow: 0 1px 2px #000; }
+  /* ============ EFFEKTE ============ */
+  .muenze {
+    position: fixed; width: 30px; height: 30px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff8c4, #ffcc00 45%, #c8930a);
+    border: 2px solid #8a6500; box-shadow: 0 2px 6px #0008;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 15px; color: #8a6500;
+    pointer-events: none; z-index: 1000;
+  }
+  .bonusSchild {
+    position: fixed; left: 50%; top: 38%; z-index: 1001; pointer-events: none;
+    font-size: 5.5rem; font-weight: 900; color: #ffcc00; white-space: nowrap;
+    text-shadow: 0 0 20px #ff8800, 0 4px 0 #8a4b00, 0 0 40px #ffcc00;
+    animation: bonusPop 1.6s ease-out forwards;
+  }
+  .bonusSchild small { display: block; font-size: 1.4rem; text-align: center; color: #fff; }
+  @keyframes bonusPop {
+    0%   { transform: translate(-50%, -50%) scale(.2) rotate(-15deg); opacity: 0; }
+    18%  { transform: translate(-50%, -50%) scale(1.35) rotate(5deg); opacity: 1; }
+    32%  { transform: translate(-50%, -50%) scale(1) rotate(0); }
+    75%  { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -110%) scale(.9); opacity: 0; }
+  }
+  .automat.blitz { animation: blitz .25s 5; }
+  @keyframes blitz {
+    50% { box-shadow: 0 0 60px #ffee00, 0 0 120px #ff8800, inset 0 0 0 4px #fff; filter: brightness(1.3); }
+  }
+  .konto.huepf { animation: huepf .5s; }
+  @keyframes huepf { 30% { transform: scale(1.08); } 60% { transform: scale(.97); } }
+
   .meldung { text-align: center; font-size: 1.25rem; font-weight: bold; min-height: 32px; margin: 6px 0 12px; }
   .jackpot { animation: blinken .3s 8; color: #ffcc00; }
   @keyframes blinken { 50% { opacity: .2; } }
@@ -405,6 +435,57 @@ function drehenFertig() {
 }
 
 // =====================================================
+// EFFEKTE: Münzregen, Bonus-Schild, Hochzählen
+// =====================================================
+function muenzenRegen(anzahl) {
+  const box = document.querySelector(".automat").getBoundingClientRect();
+  const startX = box.left + box.width / 2, startY = box.top + box.height / 2;
+  for (let i = 0; i < anzahl; i++) {
+    setTimeout(() => {
+      const m = document.createElement("div");
+      m.className = "muenze"; m.textContent = "$";
+      document.body.appendChild(m);
+      let x = startX + (Math.random() - .5) * 60, y = startY;
+      let vx = (Math.random() - .5) * 14, vy = -(10 + Math.random() * 12);
+      const dreh = 0.15 + Math.random() * 0.25, start = performance.now();
+      function flug(jetzt) {
+        vy += 0.6; x += vx; y += vy;               // Schwerkraft
+        const flip = Math.cos((jetzt - start) * dreh / 16);
+        m.style.transform = `translate(${x - 15}px, ${y - 15}px) scaleX(${flip})`;
+        if (y < innerHeight + 60) requestAnimationFrame(flug); else m.remove();
+      }
+      requestAnimationFrame(flug);
+    }, i * 25);
+  }
+}
+
+function bonusSchild(text, untertitel) {
+  const s = document.createElement("div");
+  s.className = "bonusSchild";
+  s.innerHTML = text + (untertitel ? `<small>${untertitel}</small>` : "");
+  document.body.appendChild(s);
+  setTimeout(() => s.remove(), 1700);
+}
+
+function automatBlitz() {
+  const a = document.querySelector(".automat");
+  a.classList.remove("blitz"); void a.offsetWidth; a.classList.add("blitz");
+}
+
+function geldHochzaehlen(von, bis) {
+  const feld = document.getElementById("kontoGeld");
+  const konto = document.querySelector("#screenSpiel .konto");
+  konto.classList.remove("huepf"); void konto.offsetWidth; konto.classList.add("huepf");
+  const start = performance.now(), dauer = 900;
+  function schritt(jetzt) {
+    const p = Math.min(1, (jetzt - start) / dauer);
+    feld.textContent = geldText(Math.round(von + (bis - von) * (1 - Math.pow(1 - p, 3))));
+    if (p < 1) requestAnimationFrame(schritt);
+  }
+  requestAnimationFrame(schritt);
+}
+
+// =====================================================
 // TIMER
 // =====================================================
 let timerId = null, startZeit = 0, rundeLaeuft = false;
@@ -501,8 +582,21 @@ function pruefen() {
     meldung.textContent = "¡Qué pena! Nächstes Mal 🍀" + zeitText;
   }
 
+  // Effekte
+  if (gewinn > 0) {
+    if (faktor === 2) {
+      muenzenRegen(45); automatBlitz(); bonusSchild("x2!", "¡Rapidísimo!");
+    } else if (faktor === 1.5) {
+      muenzenRegen(20); bonusSchild("x1,5!", "¡Muy rápido!");
+    } else if (richtige === 3) {
+      muenzenRegen(12);
+    }
+  }
+
+  const vorher = spieler.geld;
   spieler.geld += gewinn;
-  speichern(); anzeige();
+  speichern();
+  if (gewinn > 0) geldHochzaehlen(vorher, spieler.geld); else anzeige();
   document.getElementById("btnPruefen").disabled = true;
   document.getElementById("btnDrehen").disabled = false;
 }
