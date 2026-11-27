@@ -178,6 +178,14 @@
   .popupbox p { color: #ddd; margin-bottom: 18px; line-height: 1.4; }
   @keyframes popupRein { from { transform: scale(.3) rotate(-8deg); opacity: 0; } }
 
+  /* ============ TON-KNOPF ============ */
+  .tonKnopf {
+    position: fixed; top: 10px; right: 10px; z-index: 1002; width: 50px; height: 50px; padding: 0;
+    border-radius: 50%; font-size: 1.5rem; background: #1c1c1c; border: 2px solid #ffcc00; margin: 0;
+  }
+
+  @media (max-width: 860px) { .app { padding-top: 70px; } }
+
   /* ============ CASINO-EFFEKTE ============ */
   .automat { position: relative; }
   /* Lauflichter */
@@ -378,6 +386,7 @@
 </head>
 <body>
 <div class="app">
+  <button class="tonKnopf" id="tonKnopf" onclick="tonUmschalten()" title="Ton an">🔇</button>
 
   <!-- ===== BILDSCHIRM 0: Laden ===== -->
   <div class="screen active" id="screenLaden">
@@ -798,13 +807,15 @@ function drehen() {
       setzeKarte(symbol, pool[Math.floor(Math.random() * pool.length)][0]);
       const rest = stopp - (performance.now() - start);
       let pause = 80;
-      if (i === 2 && rest < 1000) { pause = 80 + (1000 - rest) * 0.3; walze.classList.add("zittern"); }
+      if (i === 2 && rest < 1000) { pause = 80 + (1000 - rest) * 0.3; walze.classList.add("zittern"); SOUND.tick(); }
+      else if (i === 0) SOUND.tick();
       setTimeout(flackern, pause);
     })();
 
     // Walzen stoppen nacheinander – die Karte fliegt ein
     setTimeout(() => {
       laeuft = false;
+      SOUND.stopp();
       if (!aktuelleKarten[i]) {              // leere Walze (Freispiele mit < 3 Wörtern)
         symbol.textContent = "★"; walze.className = "walze leer";
         feld.style.visibility = "hidden";
@@ -832,6 +843,7 @@ function drehenFertig() {
 // EFFEKTE: Münzregen, Bonus-Schild, Hochzählen
 // =====================================================
 function muenzenRegen(anzahl) {
+  for (let k = 0; k < Math.min(12, Math.ceil(anzahl / 3)); k++) SOUND.muenze(k * 0.06);
   const box = document.querySelector(".automat").getBoundingClientRect();
   const startX = box.left + box.width / 2, startY = box.top + box.height / 2;
   for (let i = 0; i < anzahl; i++) {
@@ -871,12 +883,139 @@ function geldHochzaehlen(von, bis) {
   const konto = document.querySelector("#screenSpiel .konto");
   konto.classList.remove("huepf"); void konto.offsetWidth; konto.classList.add("huepf");
   const start = performance.now(), dauer = 900;
+  let letzterTick = 0;
   function schritt(jetzt) {
     const p = Math.min(1, (jetzt - start) / dauer);
+    if (jetzt - letzterTick > 60 && p < 1) { SOUND.zaehlen(); letzterTick = jetzt; }
     feld.textContent = geldText(Math.round(von + (bis - von) * (1 - Math.pow(1 - p, 3))));
     if (p < 1) requestAnimationFrame(schritt);
   }
   requestAnimationFrame(schritt);
+}
+
+// =====================================================
+// TON: Retro-Sounds (vom Browser erzeugt) + Sprachausgabe
+// =====================================================
+let audio = null, tonAn = false;
+try { tonAn = localStorage.getItem("ton") === "an"; } catch (e) {}
+
+function ac() {
+  if (!audio) {
+    try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+  }
+  if (audio.state === "suspended") audio.resume();
+  return audio;
+}
+// Einzelner Ton
+function ton(freq, dauer, { typ = "sine", vol = 0.2, start = 0, bis = null } = {}) {
+  if (!tonAn) return;
+  const a = ac(); if (!a) return;
+  const t = a.currentTime + start;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = typ; o.frequency.setValueAtTime(freq, t);
+  if (bis) o.frequency.exponentialRampToValueAtTime(bis, t + dauer);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
+  o.connect(g).connect(a.destination);
+  o.start(t); o.stop(t + dauer + 0.03);
+}
+// Rauschen (für Ratschen, Klonk, Hufe)
+let rauschPuffer = null;
+function rauschen(dauer, { vol = 0.2, start = 0, filter = 1000, bis = null, q = 1 } = {}) {
+  if (!tonAn) return;
+  const a = ac(); if (!a) return;
+  if (!rauschPuffer) {
+    rauschPuffer = a.createBuffer(1, a.sampleRate, a.sampleRate);
+    const d = rauschPuffer.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const t = a.currentTime + start;
+  const s = a.createBufferSource(); s.buffer = rauschPuffer;
+  const f = a.createBiquadFilter(); f.type = "bandpass"; f.Q.value = q;
+  f.frequency.setValueAtTime(filter, t);
+  if (bis) f.frequency.exponentialRampToValueAtTime(bis, t + dauer);
+  const g = a.createGain();
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
+  s.connect(f).connect(g).connect(a.destination);
+  s.start(t); s.stop(t + dauer + 0.03);
+}
+
+const SOUND = {
+  tick:    () => ton(1800, 0.025, { typ: "square", vol: 0.025 }),
+  stopp:   () => { ton(150, 0.2, { vol: 0.35, bis: 55 }); rauschen(0.07, { vol: 0.25, filter: 2500 }); },
+  hebel:   () => { rauschen(0.28, { vol: 0.35, filter: 500, bis: 3500, q: 3 }); ton(85, 0.15, { typ: "square", vol: 0.07, start: 0.22 }); },
+  richtig: () => { ton(880, 0.15, { vol: 0.16 }); ton(1320, 0.35, { vol: 0.16, start: 0.1 }); },
+  falsch:  () => ton(230, 0.4, { typ: "square", vol: 0.08, bis: 110 }),
+  muenze:  (start = 0) => {
+    const f = 1900 + Math.random() * 900;
+    ton(f, 0.12, { typ: "triangle", vol: 0.07, start });
+    ton(f * 1.5, 0.12, { typ: "triangle", vol: 0.05, start: start + 0.045 });
+  },
+  zaehlen: () => ton(1500, 0.03, { typ: "triangle", vol: 0.035 }),
+  fanfare: () => [523, 659, 784, 1047].forEach((f, i) =>
+             ton(f, i === 3 ? 0.7 : 0.18, { typ: "square", vol: 0.07, start: i * 0.13 })),
+  sirene:  () => { for (let k = 0; k < 4; k++) ton(600, 0.5, { typ: "sawtooth", vol: 0.04, start: k * 0.5, bis: 1150 }); },
+  hufe:    () => {                                   // ba-dum, ba-dum … (Galopp)
+    for (let k = 0; k < 12; k++) {
+      rauschen(0.05, { vol: 0.35, filter: 320, start: k * 0.24 });
+      rauschen(0.05, { vol: 0.25, filter: 260, start: k * 0.24 + 0.08 });
+    }
+  },
+  boing:   (start = 0) => ton(200, 0.32, { vol: 0.14, start, bis: 700 }),
+  tango:   () => {                                   // kleines Habanera-Motiv in d-Moll
+    const N = { D3: 147, A2: 110, A4: 440, D5: 587, E5: 659, F5: 698, Cs5: 554, G5: 784 };
+    const melodie = [["D5", 0, .3], ["A4", .375, .12], ["F5", .5, .25], ["E5", .75, .25],
+                     ["D5", 1, .3], ["Cs5", 1.375, .12], ["D5", 1.5, .45],
+                     ["F5", 2, .3], ["E5", 2.375, .12], ["G5", 2.5, .25], ["F5", 2.75, .25],
+                     ["E5", 3, .3], ["Cs5", 3.375, .12], ["D5", 3.5, .6]];
+    melodie.forEach(([n, t, d]) => {                 // Akkordeon: zwei leicht verstimmte Töne
+      ton(N[n], d, { typ: "sawtooth", vol: 0.04, start: t });
+      ton(N[n] * 1.006, d, { typ: "square", vol: 0.025, start: t });
+    });
+    for (let takt = 0; takt < 4; takt++) {           // Habanera-Bass
+      const b = takt % 2 ? N.A2 : N.D3, s = takt;
+      [0, .375, .5, .75].forEach(t => ton(b, .2, { typ: "triangle", vol: 0.12, start: s + t }));
+    }
+  }
+};
+
+// Ton an/aus
+function tonUmschalten() {
+  tonAn = !tonAn;
+  try { localStorage.setItem("ton", tonAn ? "an" : "aus"); } catch (e) {}
+  tonKnopfZeigen();
+  if (tonAn) {
+    ac();
+    // Sprachausgabe auf Tablets "freischalten" (braucht einmal einen Fingertipp)
+    if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }
+    SOUND.richtig();
+  } else if (window.speechSynthesis) speechSynthesis.cancel();
+}
+function tonKnopfZeigen() {
+  const k = document.getElementById("tonKnopf");
+  k.textContent = tonAn ? "🔊" : "🔇";
+  k.title = tonAn ? "Ton aus" : "Ton an";
+}
+
+// Sprachausgabe: Spanisch aus Spanien bevorzugt
+let stimme = null;
+function stimmeSuchen() {
+  const v = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  stimme = v.find(x => x.lang === "es-ES") || v.find(x => x.lang && x.lang.replace("_", "-").startsWith("es-ES"))
+        || v.find(x => x.lang && x.lang.startsWith("es")) || null;
+}
+if (window.speechSynthesis) { stimmeSuchen(); speechSynthesis.onvoiceschanged = stimmeSuchen; }
+function sprechen(woerter) {
+  if (!tonAn || !window.speechSynthesis || !woerter.length) return;
+  if (!stimme) stimmeSuchen();
+  speechSynthesis.cancel();
+  woerter.forEach(w => {
+    const u = new SpeechSynthesisUtterance(w);
+    u.lang = "es-ES"; if (stimme) u.voice = stimme;
+    u.rate = 0.85;
+    speechSynthesis.speak(u);
+  });
 }
 
 // =====================================================
@@ -902,6 +1041,7 @@ function lauflichterJagen(ms = 2500) {
 
 // Hebel
 function hebelZiehen() {
+  SOUND.hebel();
   const h = document.getElementById("hebel");
   h.classList.add("gezogen");
   setTimeout(() => h.classList.remove("gezogen"), 300);
@@ -910,6 +1050,7 @@ function hebelKlick() { if (!document.getElementById("btnDrehen").disabled) dreh
 
 // Jackpot-Sirene
 function jackpotSirene() {
+  SOUND.fanfare(); setTimeout(SOUND.sirene, 600);
   const s = document.getElementById("sirene");
   s.classList.add("an");
   const rot = document.createElement("div");
@@ -1021,6 +1162,7 @@ const STIER_SVG = `<svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg"
   <path d="M168,52 L157,46 L165,56 Z"/>
 </svg>`;
 function stierLauf() {
+  SOUND.hufe();
   const s = document.createElement("div");
   s.className = "stierBahn"; s.innerHTML = STIER_SVG;
   document.body.appendChild(s);
@@ -1097,12 +1239,14 @@ function lamaLauf() {
   for (let k = 1; k < punkte.length - 1; k++)
     setTimeout(() => wolke(punkte[k] + groesse / 2, boden + groesse, "#e9dcc0"), 3000 * k / (punkte.length - 1));
 
+  for (let k = 0; k < punkte.length - 1; k++) SOUND.boing(3 * k / (punkte.length - 1));   // Hüpf-Töne
   bonusSchild("¡Chévere!", "🇵🇪 Perú · 3× seguidas todo correcto");
   setTimeout(() => { l.remove(); p.remove(); }, 3500);
 }
 
 // Tango-Paar tanzt durchs Bild (alle Fehler im Repaso bezahlt)
 function tangoLauf() {
+  SOUND.tango();
   const t = document.createElement("div");
   t.className = "tango"; t.innerHTML = '<span class="paar">💃🕺</span>';
   document.body.appendChild(t);
@@ -1227,7 +1371,7 @@ function pruefen() {
   const dauer = vergangen();
   timerStoppen();
   let gewinn = 0, richtige = 0, bezahlt = 0;
-  const bezahlteKarten = [];
+  const bezahlteKarten = [], fehlerWoerter = [];
 
   for (let i = 0; i < aktuelleKarten.length; i++) {
     const feld = document.getElementById("eingabe" + i);
@@ -1239,7 +1383,7 @@ function pruefen() {
     feld.disabled = true;
 
     // Fehlergedächtnis: alles außer "ok" landet in der Hand
-    if (ergebnis !== "ok") fehlerMerken(karte, feld.value);
+    if (ergebnis !== "ok") { fehlerMerken(karte, feld.value); fehlerWoerter.push(loesungen[0]); }
 
     if (ergebnis === "ok" && freispiele) {
       gewinn += GRATIS_GEWINN; richtige++; bezahlt++;
@@ -1293,6 +1437,8 @@ function pruefen() {
     lauflichterJagen();
   }
   if (jackpot) { jackpotSirene(); konfetti(); }
+  else if (richtige > 0) SOUND.richtig();
+  if (fehlerWoerter.length) { SOUND.falsch(); sprechen(fehlerWoerter); }   // 🔊 richtige Aussprache
   if (dauer >= ZEIT) setTimeout(schildkroete, 400);   // 🇪🇨 Zeit abgelaufen
   if (!freispiele) { if (jackpot) serieWeiter(); else serieVorbei(); }
 
@@ -1328,6 +1474,7 @@ function pruefen() {
 // 8) TASTATUR + LIVE-FEEDBACK
 // =====================================================
 lauflichterBauen();
+tonKnopfZeigen();
 for (let i = 0; i < 3; i++) {
   const feld = document.getElementById("eingabe" + i);
   feld.addEventListener("input", () => {
