@@ -20,12 +20,12 @@ import {
 // Diese Daten sind nicht geheim – sie dürfen öffentlich auf GitHub stehen.
 // -----------------------------------------------------
 const firebaseConfig = {
-  apiKey: "HIER_EINFUEGEN",
-  authDomain: "HIER_EINFUEGEN",
-  projectId: "HIER_EINFUEGEN",
-  storageBucket: "HIER_EINFUEGEN",
-  messagingSenderId: "HIER_EINFUEGEN",
-  appId: "HIER_EINFUEGEN"
+  apiKey: "AIzaSyA4KEnqXzmG44ubXXQqol8rx_Rxoh4K7jo",
+  authDomain: "spanisch-vokabelspiele.firebaseapp.com",
+  projectId: "spanisch-vokabelspiele",
+  storageBucket: "spanisch-vokabelspiele.firebasestorage.app",
+  messagingSenderId: "743068430421",
+  appId: "1:743068430421:web:493b56de5b4e08585ea4dc"
 };
 
 const app  = initializeApp(firebaseConfig);
