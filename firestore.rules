@@ -1,0 +1,37 @@
+rules_version = '2';
+
+// Sicherheitsregeln für das Vokabelspiel.
+// In der Firebase-Konsole unter Firestore Database → Regeln einfügen und veröffentlichen.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /spieler/{uid} {
+      // Rangliste lesen: alle angemeldeten Spieler:innen
+      allow read: if request.auth != null;
+
+      // Neues Konto: nur für sich selbst, Startgeld genau 100
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'geld', 'zeit'])
+        && request.resource.data.name is string
+        && request.resource.data.name.matches('^[A-Za-z0-9_]{3,15}$')
+        && request.resource.data.geld == 100
+        && request.resource.data.zeit == request.time;
+
+      // Münzen ändern: nur eigenes Konto, Name bleibt gleich,
+      // höchstens +125 pro Runde und höchstens eine Änderung pro Sekunde
+      // (erschwert Schummeln über die Browser-Konsole)
+      allow update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['geld', 'zeit'])
+        && request.resource.data.geld is int
+        && request.resource.data.geld >= 0
+        && request.resource.data.geld - resource.data.geld <= 125
+        && request.resource.data.zeit == request.time
+        && request.time > resource.data.zeit + duration.value(1, 's');
+
+      // Löschen nur über die Firebase-Konsole (durch dich)
+      allow delete: if false;
+    }
+  }
+}

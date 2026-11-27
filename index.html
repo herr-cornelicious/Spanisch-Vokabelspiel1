@@ -97,18 +97,45 @@
   .meldung { text-align: center; font-size: 1.25rem; font-weight: bold; min-height: 32px; margin: 6px 0 12px; }
   .jackpot { animation: blinken .3s 8; color: #ffcc00; }
   @keyframes blinken { 50% { opacity: .2; } }
+
+  /* Login */
+  .fehler { color: #ff6b6b; text-align: center; min-height: 24px; margin: 4px 0 10px; font-weight: bold; }
+  .feld { margin-bottom: 10px; }
+
+  /* Rangliste */
+  .liste { list-style: none; margin-bottom: 16px; }
+  .liste li {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #151515; border: 2px solid #333; border-radius: 12px;
+    padding: 10px 14px; margin-bottom: 8px; font-size: 1.05rem;
+  }
+  .liste li.ich { border-color: #ffcc00; background: #2a2200; }
+  .liste .platz { width: 40px; font-weight: bold; }
+  .liste .spielername { flex: 1; }
+  .liste .punkte { color: #ffcc00; font-weight: bold; }
+  .knoepfe { display: flex; gap: 8px; }
+  .knoepfe button { flex: 1; }
 </style>
 </head>
 <body>
 <div class="app">
 
-  <!-- ===== BILDSCHIRM 1: Anmelden ===== -->
+  <!-- ===== BILDSCHIRM 0: Laden ===== -->
+  <div class="screen active" id="screenLaden">
+    <h1>🎰 ¡<span class="gold">Tragaperras</span>!</h1>
+    <p class="sub">Cargando...</p>
+  </div>
+
+  <!-- ===== BILDSCHIRM 1: Anmelden / Registrieren ===== -->
   <div class="screen" id="screenLogin">
     <h1>🎰 ¡<span class="gold">Tragaperras</span>!</h1>
     <p class="sub">Der Spanisch-Vokabelautomat</p>
-    <input id="nameInput" placeholder="Dein Name" maxlength="20" style="margin-bottom:12px">
-    <button onclick="anmelden()">¡Vamos!</button>
-    <p class="klein">Nur Spielgeld – du startest mit 100 $.</p>
+    <div class="feld"><input id="nameInput" placeholder="Spielername (3–15 Zeichen)" maxlength="15" autocomplete="username"></div>
+    <div class="feld"><input id="passInput" type="password" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password"></div>
+    <div class="fehler" id="loginFehler"></div>
+    <button onclick="einloggen()">Einloggen</button>
+    <button class="dark" onclick="registrieren()">Neu registrieren</button>
+    <p class="klein">Nur Spielgeld – neue Spieler starten mit 100 $.<br>Bitte nicht deinen echten Nachnamen als Spielernamen benutzen.</p>
   </div>
 
   <!-- ===== BILDSCHIRM 2: Automat ===== -->
@@ -141,7 +168,18 @@
     <button id="btnPruefen" onclick="pruefen()" disabled>✔ Comprobar</button>
 
     <p class="klein">Richtig mit Artikel: +25 $ · Akzent oder Artikel fehlt: +20 $<br>3 von 3 richtig = 💰 JACKPOT +50 $</p>
-    <button class="dark" onclick="abmelden()">Abmelden</button>
+    <div class="knoepfe">
+      <button class="dark" onclick="zeige('screenRangliste')">🏆 Rangliste</button>
+      <button class="dark" onclick="abmelden()">Abmelden</button>
+    </div>
+  </div>
+
+  <!-- ===== BILDSCHIRM 3: Rangliste ===== -->
+  <div class="screen" id="screenRangliste">
+    <h1>🏆 <span class="gold">Ranking</span></h1>
+    <p class="sub">Die Top 10 – live</p>
+    <ul class="liste" id="ranglisteListe"><li>Cargando...</li></ul>
+    <button onclick="zeige('screenSpiel')">← Zurück zum Automaten</button>
   </div>
 
 </div>
@@ -153,10 +191,10 @@
 //    Mehrere richtige Antworten? Mit | trennen.
 //    NEUE KARTE: Bild in den Ordner "bilder" hochladen und
 //    hier im passenden Thema eine Zeile ergänzen.
-//    NEUES THEMA: einfach einen weiteren Block wie "La casa" anlegen.
+//    NEUES THEMA: einfach einen weiteren Block wie "UNIDAD 2" anlegen.
 // =====================================================
 const NOMEN = {
-  "🏠 La casa": [
+  "🏠 UNIDAD 2 – En casa – Sustantivos/Nomen": [
     ["bilder/cocina.jpg", "la cocina"],
     ["bilder/bano.jpg",   "el baño|el cuarto de baño"],
     ["bilder/ducha.jpg",  "la ducha"],
@@ -174,47 +212,95 @@ const KARTEN = NOMEN;
 const EINSATZ = 10;      // Kosten pro Dreh
 const GEWINN  = 25;      // pro richtiger Karte
 const JACKPOT = 50;      // Bonus bei 3 von 3
+// Achtung: Wenn du Gewinne erhöhst, auch in firestore.rules
+// die Obergrenze (125) anpassen!
 
 // =====================================================
-// 2) SPIELSTAND (im Browser gespeichert)
+// 2) SPIELSTAND – wird online in Firebase gespeichert
+//    (die Verbindung steht in der Datei firebase.js)
 // =====================================================
-let spieler = null;
+let spieler = null;          // { name, geld }
 let aktuelleKarten = [];
 
-function speichern() { localStorage.setItem("tragaperras", JSON.stringify(spieler)); }
-function laden() {
-  const d = localStorage.getItem("tragaperras");
-  if (d) spieler = JSON.parse(d);
+function speichern() {
+  FB.speichereGeld(spieler.geld).catch(async fehler => {
+    console.warn("Speichern fehlgeschlagen:", fehler);
+    // Bei Fehler: Stand vom Server neu holen
+    const daten = await FB.ladeSpieler();
+    if (daten) { spieler = daten; anzeige(); }
+  });
 }
 function geldText(b) { return b.toLocaleString("de-DE") + " $"; }
 
 // =====================================================
-// 3) ANMELDEN / BILDSCHIRME
+// 3) ANMELDEN / REGISTRIEREN / BILDSCHIRME
 // =====================================================
 function zeige(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   document.getElementById(id).classList.add("active");
   if (id === "screenSpiel") anzeige();
+  if (id === "screenRangliste") ranglisteStarten();
+  else if (ranglisteStopp) { ranglisteStopp(); ranglisteStopp = null; }
 }
-function anmelden() {
+
+function loginDaten() {
   const name = document.getElementById("nameInput").value.trim();
-  if (!name) { alert("Bitte gib deinen Namen ein!"); return; }
-  spieler = { name, geld: 100 };
-  speichern();
-  zeige("screenSpiel");
+  const pass = document.getElementById("passInput").value;
+  if (!/^[A-Za-z0-9_]{3,15}$/.test(name)) {
+    zeigeFehler("Name: 3–15 Zeichen, nur Buchstaben, Zahlen und _ (keine Umlaute/Leerzeichen).");
+    return null;
+  }
+  if (pass.length < 6) { zeigeFehler("Das Passwort braucht mindestens 6 Zeichen."); return null; }
+  return { name, pass };
 }
-function abmelden() {
-  if (!confirm("Wirklich abmelden? Dein Spielstand wird gelöscht.")) return;
-  localStorage.removeItem("tragaperras");
-  spieler = null;
-  zeige("screenLogin");
+function zeigeFehler(text) { document.getElementById("loginFehler").textContent = text; }
+
+async function registrieren() {
+  const d = loginDaten(); if (!d) return;
+  zeigeFehler("");
+  try { await FB.registrieren(d.name, d.pass); }
+  catch (e) { zeigeFehler(FB.fehlerText(e)); }
 }
+async function einloggen() {
+  const d = loginDaten(); if (!d) return;
+  zeigeFehler("");
+  try { await FB.einloggen(d.name, d.pass); }
+  catch (e) { zeigeFehler(FB.fehlerText(e)); }
+}
+function abmelden() { FB.ausloggen(); }
+
+// Wird von firebase.js aufgerufen, wenn sich der Login-Status ändert
+function loginGeaendert(daten) {
+  spieler = daten;
+  zeige(spieler ? "screenSpiel" : "screenLogin");
+}
+
 function anzeige() {
+  if (!spieler) return;
   document.getElementById("kontoName").textContent = "¡Hola, " + spieler.name + "!";
   document.getElementById("kontoGeld").textContent = geldText(spieler.geld);
 }
 
-// Themen-Auswahl füllen
+// =====================================================
+// 4) RANGLISTE (live)
+// =====================================================
+let ranglisteStopp = null;
+function ranglisteStarten() {
+  if (ranglisteStopp) return;
+  ranglisteStopp = FB.beobachteRangliste(eintraege => {
+    const medaillen = ["🥇", "🥈", "🥉"];
+    document.getElementById("ranglisteListe").innerHTML = eintraege.map((e, i) => `
+      <li class="${e.ichSelbst ? "ich" : ""}">
+        <span class="platz">${medaillen[i] || (i + 1) + "."}</span>
+        <span class="spielername">${e.name.replace(/[<>&]/g, "")}</span>
+        <span class="punkte">${geldText(e.geld)}</span>
+      </li>`).join("") || "<li>Noch niemand da – spiel los!</li>";
+  });
+}
+
+// =====================================================
+// 5) THEMEN + BILDER
+// =====================================================
 const wahl = document.getElementById("themaWahl");
 wahl.innerHTML = (Object.keys(KARTEN).length > 1 ? '<option value="alle">🎲 Alle Themen</option>' : '') +
   Object.keys(KARTEN).map(t => `<option value="${t}">${t}</option>`).join("");
@@ -222,18 +308,14 @@ wahl.innerHTML = (Object.keys(KARTEN).length > 1 ? '<option value="alle">🎲 Al
 function kartenPool() {
   return wahl.value === "alle" ? Object.values(KARTEN).flat() : KARTEN[wahl.value];
 }
-
-// Bild oder Emoji in eine Walze setzen
 function istBild(b) { return /\.(png|jpe?g|gif|webp|svg)$/i.test(b); }
 function setzeKarte(symbol, bild) {
   symbol.innerHTML = istBild(bild) ? `<img src="${bild}" alt="">` : bild;
 }
-
-// Alle Bilder vorladen, damit beim Drehen nichts ruckelt
 Object.values(KARTEN).flat().forEach(k => { if (istBild(k[0])) new Image().src = k[0]; });
 
 // =====================================================
-// 4) DREHEN
+// 6) DREHEN
 // =====================================================
 function drehen() {
   if (spieler.geld < EINSATZ) {
@@ -244,7 +326,6 @@ function drehen() {
   speichern(); anzeige();
 
   const pool = kartenPool();
-  // 3 verschiedene Karten zufällig auswählen
   aktuelleKarten = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
 
   document.getElementById("btnDrehen").disabled = true;
@@ -260,7 +341,6 @@ function drehen() {
     feld.value = ""; feld.disabled = true;
     document.getElementById("loesung" + i).textContent = "";
 
-    // Während des Drehens wechseln die Bilder schnell
     symbol.classList.remove("einflug");
     const timer = setInterval(() => {
       setzeKarte(symbol, pool[Math.floor(Math.random() * pool.length)][0]);
@@ -271,7 +351,7 @@ function drehen() {
       clearInterval(timer);
       setzeKarte(symbol, aktuelleKarten[i][0]);
       walze.className = "walze";
-      void symbol.offsetWidth;            // Animation neu starten
+      void symbol.offsetWidth;
       symbol.classList.add("einflug");
       if (i === 2) drehenFertig();
     }, 900 + i * 500);
@@ -286,17 +366,11 @@ function drehenFertig() {
 }
 
 // =====================================================
-// 5) ANTWORT PRÜFEN
+// 7) ANTWORT PRÜFEN
 // =====================================================
-function ohneAkzente(t) {
-  return t.normalize("NFD").replace(/[̀-ͯ]/g, "");
-}
-function sauber(t) {
-  return t.toLowerCase().trim().replace(/\s+/g, " ");
-}
-function ohneArtikel(t) {
-  return t.replace(/^(el|la|los|las|un|una|unos|unas) /, "");
-}
+function ohneAkzente(t) { return t.normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+function sauber(t) { return t.toLowerCase().trim().replace(/\s+/g, " "); }
+function ohneArtikel(t) { return t.replace(/^(el|la|los|las|un|una|unos|unas) /, ""); }
 
 // Ergebnis: "ok", "akzent", "artikel" oder "falsch"
 function bewerte(eingabe, loesungen) {
@@ -357,7 +431,7 @@ function pruefen() {
 }
 
 // =====================================================
-// 6) TASTATUR: Enter springt ins nächste Feld / prüft
+// 8) TASTATUR
 // =====================================================
 for (let i = 0; i < 3; i++) {
   document.getElementById("eingabe" + i).addEventListener("keydown", e => {
@@ -366,14 +440,18 @@ for (let i = 0; i < 3; i++) {
     else pruefen();
   });
 }
-document.getElementById("nameInput")
-  .addEventListener("keydown", e => { if (e.key === "Enter") anmelden(); });
+document.getElementById("passInput")
+  .addEventListener("keydown", e => { if (e.key === "Enter") einloggen(); });
 
-// =====================================================
-// 7) START
-// =====================================================
-laden();
-zeige(spieler ? "screenSpiel" : "screenLogin");
+// Falls Firebase nach 10 Sekunden nicht geladen ist: Hinweis zeigen
+setTimeout(() => {
+  if (typeof FB === "undefined")
+    document.querySelector("#screenLaden .sub").textContent =
+      "Keine Verbindung zum Server. Prüfe dein Internet und lade die Seite neu.";
+}, 10000);
 </script>
+
+<!-- Firebase-Verbindung (Login, Speichern, Rangliste) -->
+<script type="module" src="firebase.js"></script>
 </body>
 </html>
