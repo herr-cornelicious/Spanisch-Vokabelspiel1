@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>¡Tragaperras! – Spanisch-Vokabelautomat</title>
+<style>
+  /* ============ AUSSEHEN ============ */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, sans-serif;
+    background: radial-gradient(circle at top, #2a0a3a, #000 70%);
+    color: #fff; min-height: 100vh; display: flex; justify-content: center;
+  }
+  .app { width: 100%; max-width: 460px; padding: 16px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  h1 { font-size: 2.2rem; text-align: center; margin: 30px 0 6px; }
+  .gold { color: #ffcc00; text-shadow: 0 0 12px #ffcc0088; }
+  .sub { text-align: center; color: #bbb; margin-bottom: 28px; }
+  .klein { font-size: .85rem; color: #aaa; text-align: center; margin: 6px 0; }
+
+  input {
+    width: 100%; padding: 12px; font-size: 1.05rem; border-radius: 10px;
+    border: 2px solid #444; background: #151515; color: #fff;
+  }
+  input:focus { outline: none; border-color: #ffcc00; }
+  button {
+    width: 100%; padding: 14px; font-size: 1.1rem; font-weight: bold;
+    border: none; border-radius: 12px; cursor: pointer; margin-bottom: 10px;
+    background: #ffcc00; color: #000; transition: transform .1s;
+  }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .4; cursor: default; }
+  button.dark { background: #1c1c1c; color: #fff; border: 2px solid #444; }
+  button.rot  { background: linear-gradient(#ff3b3b, #b30000); color: #fff;
+                font-size: 1.4rem; box-shadow: 0 4px 0 #600; }
+
+  /* Kontostand */
+  .konto {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #111; border: 2px solid #ffcc00; border-radius: 14px;
+    padding: 10px 16px; margin-bottom: 14px;
+  }
+  .konto .name { color: #bbb; font-size: .9rem; }
+  .konto .geld { font-size: 1.7rem; font-weight: bold; color: #ffcc00; }
+
+  /* Themenwahl */
+  select {
+    width: 100%; padding: 10px; font-size: 1rem; border-radius: 10px;
+    background: #151515; color: #fff; border: 2px solid #444; margin-bottom: 12px;
+  }
+
+  /* ============ SPIELAUTOMAT ============ */
+  .automat {
+    background: linear-gradient(#c9a227, #7a5c00);
+    border-radius: 22px; padding: 14px; margin-bottom: 14px;
+    box-shadow: 0 0 30px #ffcc0044, inset 0 0 0 4px #ffe680;
+  }
+  .automat .titel {
+    text-align: center; font-weight: 900; letter-spacing: 2px;
+    color: #3a0000; margin-bottom: 10px; font-size: 1.2rem;
+  }
+  .walzen { display: flex; gap: 8px; }
+  .walze {
+    flex: 1; background: #fff; border-radius: 12px; height: 120px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4rem; box-shadow: inset 0 8px 12px #0005, inset 0 -8px 12px #0005;
+    overflow: hidden;
+  }
+  .walze.dreht .symbol { animation: wackeln .08s infinite; filter: blur(1px); }
+  @keyframes wackeln { 50% { transform: translateY(6px); } }
+  .walze.ok   { background: #b7f7c7; }
+  .walze.halb { background: #fff1a8; }
+  .walze.nein { background: #ffb3b3; }
+
+  .eingaben { display: flex; gap: 8px; margin-top: 10px; }
+  .eingaben > div { flex: 1; }
+  .eingaben input { padding: 8px 6px; font-size: .95rem; text-align: center; }
+  .loesung { font-size: .8rem; text-align: center; min-height: 34px; margin-top: 4px; color: #3a0000; font-weight: bold; }
+
+  .meldung { text-align: center; font-size: 1.25rem; font-weight: bold; min-height: 32px; margin: 6px 0 12px; }
+  .jackpot { animation: blinken .3s 8; color: #ffcc00; }
+  @keyframes blinken { 50% { opacity: .2; } }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== BILDSCHIRM 1: Anmelden ===== -->
+  <div class="screen" id="screenLogin">
+    <h1>🎰 ¡<span class="gold">Tragaperras</span>!</h1>
+    <p class="sub">Der Spanisch-Vokabelautomat</p>
+    <input id="nameInput" placeholder="Dein Name" maxlength="20" style="margin-bottom:12px">
+    <button onclick="anmelden()">¡Vamos!</button>
+    <p class="klein">Nur Spielgeld – du startest mit 100 $.</p>
+  </div>
+
+  <!-- ===== BILDSCHIRM 2: Automat ===== -->
+  <div class="screen" id="screenSpiel">
+    <div class="konto">
+      <div class="name" id="kontoName"></div>
+      <div class="geld" id="kontoGeld"></div>
+    </div>
+
+    <select id="themaWahl"></select>
+
+    <div class="automat">
+      <div class="titel">★ TRAGAPERRAS ★</div>
+      <div class="walzen">
+        <div class="walze" id="walze0"><span class="symbol">❓</span></div>
+        <div class="walze" id="walze1"><span class="symbol">❓</span></div>
+        <div class="walze" id="walze2"><span class="symbol">❓</span></div>
+      </div>
+      <div class="eingaben">
+        <div><input id="eingabe0" placeholder="..." disabled autocomplete="off"><div class="loesung" id="loesung0"></div></div>
+        <div><input id="eingabe1" placeholder="..." disabled autocomplete="off"><div class="loesung" id="loesung1"></div></div>
+        <div><input id="eingabe2" placeholder="..." disabled autocomplete="off"><div class="loesung" id="loesung2"></div></div>
+      </div>
+    </div>
+
+    <div class="meldung" id="meldung">Drück auf ¡Girar!</div>
+
+    <button class="rot" id="btnDrehen" onclick="drehen()">🎰 ¡Girar! (−10 $)</button>
+    <button id="btnPruefen" onclick="pruefen()" disabled>✔ Comprobar</button>
+
+    <p class="klein">Richtig mit Artikel: +25 $ · Nur Akzent fehlt: +20 $ · Artikel fehlt: +10 $<br>3 von 3 richtig = 💰 JACKPOT +50 $</p>
+    <button class="dark" onclick="abmelden()">Abmelden</button>
+  </div>
+
+</div>
+
+<script>
+// =====================================================
+// 1) BILDKARTEN – Bild (Emoji) + richtige Vokabel(n)
+//    Mehrere richtige Antworten? Einfach mit | trennen.
+// =====================================================
+const KARTEN = {
+  "👕 La ropa": [
+    ["👕", "la camiseta"], ["👖", "los pantalones|los vaqueros"],
+    ["👗", "el vestido"], ["👟", "las zapatillas"],
+    ["🧥", "la chaqueta|el abrigo"], ["🧢", "la gorra"],
+    ["🧦", "los calcetines"], ["🧣", "la bufanda"],
+    ["👜", "el bolso"], ["🕶️", "las gafas de sol"]
+  ],
+  "☀️ El tiempo": [
+    ["☀️", "el sol"], ["🌧️", "la lluvia"], ["❄️", "la nieve"],
+    ["💨", "el viento"], ["☁️", "la nube"], ["⛈️", "la tormenta"],
+    ["🌈", "el arcoíris"], ["🌡️", "la temperatura"]
+  ],
+  "🏘️ En el barrio": [
+    ["🥖", "la panadería"], ["💊", "la farmacia"], ["🌳", "el parque"],
+    ["🎬", "el cine"], ["🚉", "la estación"], ["🏦", "el banco"],
+    ["🏥", "el hospital"], ["⛪", "la iglesia"], ["🏫", "el instituto|el colegio"],
+    ["🛒", "el supermercado"]
+  ],
+  "⚽ Las extraescolares": [
+    ["⚽", "jugar al fútbol"], ["🎸", "tocar la guitarra"], ["🏊", "nadar"],
+    ["💃", "bailar"], ["🎨", "pintar|dibujar"], ["📚", "leer"],
+    ["🎤", "cantar"], ["🐴", "montar a caballo"], ["🎭", "hacer teatro"]
+  ]
+};
+
+const EINSATZ = 10;      // Kosten pro Dreh
+const GEWINN  = 25;      // pro richtiger Karte
+const JACKPOT = 50;      // Bonus bei 3 von 3
+
+// =====================================================
+// 2) SPIELSTAND (im Browser gespeichert)
+// =====================================================
+let spieler = null;
+let aktuelleKarten = [];
+
+function speichern() { localStorage.setItem("tragaperras", JSON.stringify(spieler)); }
+function laden() {
+  const d = localStorage.getItem("tragaperras");
+  if (d) spieler = JSON.parse(d);
+}
+function geldText(b) { return b.toLocaleString("de-DE") + " $"; }
+
+// =====================================================
+// 3) ANMELDEN / BILDSCHIRME
+// =====================================================
+function zeige(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  if (id === "screenSpiel") anzeige();
+}
+function anmelden() {
+  const name = document.getElementById("nameInput").value.trim();
+  if (!name) { alert("Bitte gib deinen Namen ein!"); return; }
+  spieler = { name, geld: 100 };
+  speichern();
+  zeige("screenSpiel");
+}
+function abmelden() {
+  if (!confirm("Wirklich abmelden? Dein Spielstand wird gelöscht.")) return;
+  localStorage.removeItem("tragaperras");
+  spieler = null;
+  zeige("screenLogin");
+}
+function anzeige() {
+  document.getElementById("kontoName").textContent = "¡Hola, " + spieler.name + "!";
+  document.getElementById("kontoGeld").textContent = geldText(spieler.geld);
+}
+
+// Themen-Auswahl füllen
+const wahl = document.getElementById("themaWahl");
+wahl.innerHTML = '<option value="alle">🎲 Alle Themen</option>' +
+  Object.keys(KARTEN).map(t => `<option value="${t}">${t}</option>`).join("");
+
+function kartenPool() {
+  return wahl.value === "alle" ? Object.values(KARTEN).flat() : KARTEN[wahl.value];
+}
+
+// =====================================================
+// 4) DREHEN
+// =====================================================
+function drehen() {
+  if (spieler.geld < EINSATZ) {
+    alert("¡Sin dinero! Du bekommst 50 $ Rettungsgeld. 😉");
+    spieler.geld += 50;
+  }
+  spieler.geld -= EINSATZ;
+  speichern(); anzeige();
+
+  const pool = kartenPool();
+  // 3 verschiedene Karten zufällig auswählen
+  aktuelleKarten = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
+
+  document.getElementById("btnDrehen").disabled = true;
+  document.getElementById("btnPruefen").disabled = true;
+  document.getElementById("meldung").textContent = "🎰 ...";
+  document.getElementById("meldung").className = "meldung";
+
+  for (let i = 0; i < 3; i++) {
+    const walze = document.getElementById("walze" + i);
+    const symbol = walze.querySelector(".symbol");
+    const feld = document.getElementById("eingabe" + i);
+    walze.className = "walze dreht";
+    feld.value = ""; feld.disabled = true;
+    document.getElementById("loesung" + i).textContent = "";
+
+    // Während des Drehens wechseln die Bilder schnell
+    const timer = setInterval(() => {
+      symbol.textContent = pool[Math.floor(Math.random() * pool.length)][0];
+    }, 70);
+
+    // Walzen stoppen nacheinander
+    setTimeout(() => {
+      clearInterval(timer);
+      symbol.textContent = aktuelleKarten[i][0];
+      walze.className = "walze";
+      if (i === 2) drehenFertig();
+    }, 900 + i * 500);
+  }
+}
+
+function drehenFertig() {
+  for (let i = 0; i < 3; i++) document.getElementById("eingabe" + i).disabled = false;
+  document.getElementById("eingabe0").focus();
+  document.getElementById("btnPruefen").disabled = false;
+  document.getElementById("meldung").textContent = "¿Cómo se dice en español?";
+}
+
+// =====================================================
+// 5) ANTWORT PRÜFEN
+// =====================================================
+function ohneAkzente(t) {
+  return t.normalize("NFD").replace(/[̀-ͯ]/g, "");
+}
+function sauber(t) {
+  return t.toLowerCase().trim().replace(/\s+/g, " ");
+}
+function ohneArtikel(t) {
+  return t.replace(/^(el|la|los|las|un|una|unos|unas) /, "");
+}
+
+// Ergebnis: "ok", "akzent", "artikel" oder "falsch"
+function bewerte(eingabe, loesungen) {
+  const e = sauber(eingabe);
+  for (const l of loesungen) {
+    const r = sauber(l);
+    if (e === r) return "ok";
+    if (ohneAkzente(e) === ohneAkzente(r)) return "akzent";
+  }
+  for (const l of loesungen) {
+    const r = sauber(l);
+    if (r !== ohneArtikel(r) && ohneAkzente(ohneArtikel(e)) === ohneAkzente(ohneArtikel(r)))
+      return "artikel";
+  }
+  return "falsch";
+}
+
+function pruefen() {
+  let gewinn = 0, richtige = 0;
+
+  for (let i = 0; i < 3; i++) {
+    const feld = document.getElementById("eingabe" + i);
+    const loesungen = aktuelleKarten[i][1].split("|");
+    const ergebnis = bewerte(feld.value, loesungen);
+    const walze = document.getElementById("walze" + i);
+    const info = document.getElementById("loesung" + i);
+    feld.disabled = true;
+
+    if (ergebnis === "ok") {
+      gewinn += GEWINN; richtige++;
+      walze.classList.add("ok"); info.textContent = "✔ ¡Correcto!";
+    } else if (ergebnis === "akzent") {
+      gewinn += GEWINN - 5; richtige++;
+      walze.classList.add("halb"); info.textContent = "Akzent! " + loesungen[0];
+    } else if (ergebnis === "artikel") {
+      gewinn += 10;
+      walze.classList.add("halb"); info.textContent = "Artikel! " + loesungen[0];
+    } else {
+      walze.classList.add("nein"); info.textContent = "✘ " + loesungen[0];
+    }
+  }
+
+  const meldung = document.getElementById("meldung");
+  if (richtige === 3) {
+    gewinn += JACKPOT;
+    meldung.textContent = "💰 ¡JACKPOT! +" + geldText(gewinn);
+    meldung.className = "meldung jackpot";
+  } else if (gewinn > 0) {
+    meldung.textContent = "¡Bien! +" + geldText(gewinn);
+  } else {
+    meldung.textContent = "¡Qué pena! Nächstes Mal 🍀";
+  }
+
+  spieler.geld += gewinn;
+  speichern(); anzeige();
+  document.getElementById("btnPruefen").disabled = true;
+  document.getElementById("btnDrehen").disabled = false;
+}
+
+// =====================================================
+// 6) TASTATUR: Enter springt ins nächste Feld / prüft
+// =====================================================
+for (let i = 0; i < 3; i++) {
+  document.getElementById("eingabe" + i).addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    if (i < 2) document.getElementById("eingabe" + (i + 1)).focus();
+    else pruefen();
+  });
+}
+document.getElementById("nameInput")
+  .addEventListener("keydown", e => { if (e.key === "Enter") anmelden(); });
+
+// =====================================================
+// 7) START
+// =====================================================
+laden();
+zeige(spieler ? "screenSpiel" : "screenLogin");
+</script>
+</body>
+</html>
