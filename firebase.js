@@ -48,7 +48,7 @@ window.FB = {
         name: name, geld: STARTGELD, zeit: serverTimestamp()
       });
     } finally { registrierungLaeuft = false; }
-    window.loginGeaendert({ name, geld: STARTGELD });
+    window.loginGeaendert({ name, geld: STARTGELD, fehler: [] });
   },
 
   einloggen(name, passwort) {
@@ -61,12 +61,15 @@ window.FB = {
     const nutzer = auth.currentUser;
     if (!nutzer) return null;
     const snap = await getDoc(doc(db, "spieler", nutzer.uid));
-    return snap.exists() ? { name: snap.data().name, geld: snap.data().geld } : null;
+    if (!snap.exists()) return null;
+    const d = snap.data();
+    return { name: d.name, geld: d.geld, fehler: d.fehler || [] };
   },
 
-  speichereGeld(geld) {
+  // Speichert Kontostand und Fehlerwörter (für Hand + Freispiele)
+  speichere(geld, fehler) {
     return updateDoc(doc(db, "spieler", auth.currentUser.uid), {
-      geld: geld, zeit: serverTimestamp()
+      geld: geld, fehler: fehler || [], zeit: serverTimestamp()
     });
   },
 
@@ -109,7 +112,7 @@ onAuthStateChanged(auth, async nutzer => {
     // Konto ohne Spielstand (z. B. Registrierung abgebrochen) → neu anlegen
     const name = nutzer.email.split("@")[0];
     await setDoc(doc(db, "spieler", nutzer.uid), { name, geld: STARTGELD, zeit: serverTimestamp() });
-    daten = { name, geld: STARTGELD };
+    daten = { name, geld: STARTGELD, fehler: [] };
   }
   window.loginGeaendert(daten);
 });

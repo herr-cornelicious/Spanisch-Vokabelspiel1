@@ -15,7 +15,8 @@
     background: radial-gradient(circle at top, #2a0a3a, #000 70%);
     color: #fff; min-height: 100vh; display: flex; justify-content: center;
   }
-  .app { width: 100%; max-width: 460px; padding: 16px; }
+  .app { width: 100%; max-width: 780px; padding: 16px; }
+  #screenLaden, #screenLogin, #screenRangliste { max-width: 460px; margin: 0 auto; }
   .screen { display: none; }
   .screen.active { display: block; }
 
@@ -101,6 +102,82 @@
                  background: #22c55e; transition: width .1s linear, background .3s; }
   .timertext { position: relative; z-index: 1; display: block; text-align: center;
                line-height: 26px; font-weight: bold; color: #fff; text-shadow: 0 1px 2px #000; }
+  /* ============ SPIELBEREICH: Hand links, Automat rechts ============ */
+  .spielbereich { display: flex; gap: 16px; align-items: flex-start; }
+  .hauptspalte { flex: 1; min-width: 0; max-width: 460px; }
+  .hand {
+    width: 190px; flex-shrink: 0; padding: 10px; border-radius: 16px;
+    background: radial-gradient(circle at 50% 30%, #12803c, #064220);
+    border: 3px solid #c9a227; box-shadow: inset 0 0 20px #0008;
+  }
+  .hand h3 { font-size: .95rem; text-align: center; color: #ffcc00; margin-bottom: 10px; }
+  .hand .offen { font-size: .8rem; color: #cfe; text-align: center; margin-top: 2px; }
+  .spielkarte {
+    position: relative; background: #fff; color: #111; border-radius: 10px;
+    padding: 8px 8px 10px; margin-bottom: 10px; border: 1px solid #ddd;
+    box-shadow: 0 4px 10px #0009;
+  }
+  .spielkarte .ecke { position: absolute; font-weight: 900; font-size: .85rem; line-height: 1; text-align: center; }
+  .spielkarte .ecke.ol { top: 5px; left: 6px; }
+  .spielkarte .ecke.ur { bottom: 5px; right: 6px; transform: rotate(180deg); }
+  .spielkarte .ecke.rot { color: #d00; }
+  .spielkarte img { display: block; height: 72px; max-width: 100%; margin: 4px auto 6px; object-fit: contain; }
+  .spielkarte .wort { text-align: center; font-weight: bold; font-size: 1.05rem; }
+  .spielkarte .deine { text-align: center; font-size: .75rem; color: #999; text-decoration: line-through; min-height: 1em; }
+  .spielkarte .deine.leer { text-decoration: none; font-style: italic; }
+  .wort .markiert { background: #ffe066; color: #d00; border-radius: 3px; padding: 0 1px;
+                    text-decoration: underline; text-decoration-thickness: 2px; }
+  .kartenruecken {
+    height: 128px; border-radius: 10px; margin-bottom: 10px; border: 5px solid #fff;
+    background: repeating-linear-gradient(45deg, #b30000 0 7px, #880000 7px 14px);
+    box-shadow: 0 4px 10px #0009; display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; color: #fff8;
+  }
+  .spielkarte.neu { animation: austeilen .75s cubic-bezier(.2,1.25,.4,1); }
+  @keyframes austeilen {
+    0%   { transform: translate(-320px, -60px) rotate(-60deg); opacity: 0; }
+    100% { transform: none; opacity: 1; }
+  }
+  /* Schmale Bildschirme (Handy): Hand unter den Automaten */
+  @media (max-width: 720px) {
+    .spielbereich { flex-direction: column; }
+    .hauptspalte { max-width: none; width: 100%; }
+    .hand { width: 100%; order: 2; }
+    .hand .karten { display: flex; gap: 8px; }
+    .hand .karten > * { flex: 1; }
+  }
+
+  /* ============ FREISPIELE (Repaso) ============ */
+  .automat.gratis {
+    background: linear-gradient(#2ecc71, #0b6e35);
+    box-shadow: 0 0 30px #2ecc7188, inset 0 0 0 4px #b9ffd2;
+  }
+  .automat.gratis .titel { color: #003d1a; }
+  .walze { position: relative; }
+  .walze.leer { background: #6b5a1a; opacity: .5; font-size: 3rem; }
+  .stempel {
+    position: absolute; top: 50%; left: 50%; z-index: 2;
+    transform: translate(-50%, -50%) rotate(-18deg);
+    border: 4px solid #c00; color: #c00; background: #fffc; border-radius: 6px;
+    font-weight: 900; font-size: 1.25rem; padding: 2px 8px; letter-spacing: 1px;
+    animation: stempeln .35s ease-out;
+  }
+  @keyframes stempeln {
+    0%   { transform: translate(-50%, -50%) rotate(-18deg) scale(3); opacity: 0; }
+    100% { transform: translate(-50%, -50%) rotate(-18deg) scale(1); opacity: 1; }
+  }
+  .popup { position: fixed; inset: 0; background: #000b; z-index: 900;
+           display: none; align-items: center; justify-content: center; padding: 20px; }
+  .popup.zeigen { display: flex; }
+  .popupbox {
+    background: linear-gradient(#3a0a50, #140020); border: 3px solid #ffcc00;
+    border-radius: 20px; padding: 24px; max-width: 400px; text-align: center;
+    box-shadow: 0 0 40px #ffcc0066; animation: popupRein .45s cubic-bezier(.2,1.4,.4,1);
+  }
+  .popupbox h2 { color: #ffcc00; margin: 8px 0 12px; font-size: 1.6rem; }
+  .popupbox p { color: #ddd; margin-bottom: 18px; line-height: 1.4; }
+  @keyframes popupRein { from { transform: scale(.3) rotate(-8deg); opacity: 0; } }
+
   /* ============ EFFEKTE ============ */
   .muenze {
     position: fixed; width: 30px; height: 30px; border-radius: 50%;
@@ -177,6 +254,16 @@
 
   <!-- ===== BILDSCHIRM 2: Automat ===== -->
   <div class="screen" id="screenSpiel">
+   <div class="spielbereich">
+
+    <!-- Die "Hand": letzte drei Fehler als Spielkarten -->
+    <aside class="hand">
+      <h3>🃏 Tu mano – ¡Repasa!</h3>
+      <div class="karten" id="handKarten"></div>
+      <div class="offen" id="offenText"></div>
+    </aside>
+
+    <div class="hauptspalte">
     <div class="konto">
       <div class="name" id="kontoName"></div>
       <div class="geld" id="kontoGeld"></div>
@@ -186,7 +273,7 @@
     <select id="themaWahl"></select>
 
     <div class="automat">
-      <div class="titel">★ TRAGAPERRAS ★</div>
+      <div class="titel" id="automatTitel">★ TRAGAPERRAS ★</div>
       <div class="timer"><div class="timerbalken" id="timerBalken"></div><span class="timertext" id="timerText">⏱ 20 s</span></div>
       <div class="walzen">
         <div class="walze" id="walze0"><span class="symbol">❓</span></div>
@@ -205,11 +292,14 @@
     <button class="rot" id="btnDrehen" onclick="drehen()">🎰 ¡Girar! (−10 $)</button>
     <button id="btnPruefen" onclick="pruefen()" disabled>✔ Comprobar</button>
 
-    <p class="klein">Richtig mit Artikel: +25 $ · Akzent oder Artikel fehlt: +20 $<br>3 von 3 richtig = 💰 JACKPOT +50 $<br>⏱ 20 Sekunden Zeit · unter 15 s: Gewinn x1,5 · unter 10 s: Gewinn x2</p>
+    <button class="dark" id="btnGratisEnde" onclick="freispieleBeenden()" style="display:none">⏹ Freispiele beenden</button>
+    <p class="klein" id="regeln">Richtig mit Artikel: +25 $ · Akzent oder Artikel fehlt: +20 $<br>3 von 3 richtig = 💰 JACKPOT +50 $<br>⏱ 20 Sekunden Zeit · unter 15 s: Gewinn x1,5 · unter 10 s: Gewinn x2</p>
     <div class="knoepfe">
       <button class="dark" onclick="zeige('screenRangliste')">🏆 Rangliste</button>
       <button class="dark" onclick="abmelden()">Abmelden</button>
     </div>
+    </div><!-- /hauptspalte -->
+   </div><!-- /spielbereich -->
   </div>
 
   <!-- ===== BILDSCHIRM 3: Rangliste ===== -->
@@ -218,6 +308,18 @@
     <p class="sub">Die Top 10 – live</p>
     <ul class="liste" id="ranglisteListe"><li>Cargando...</li></ul>
     <button onclick="zeige('screenSpiel')">← Zurück zum Automaten</button>
+  </div>
+
+  <!-- ===== POPUP: Freispiele ===== -->
+  <div class="popup" id="popupGratis">
+    <div class="popupbox">
+      <div style="font-size:3rem">🎰🎁</div>
+      <h2>¡Has ganado tiradas gratis!</h2>
+      <p>Du hast <b id="popupAnzahl"></b> in deiner Hand.<br>Spiel sie noch einmal: Die Drehs sind <b>gratis</b>
+         und jede richtige Antwort bringt <b>30 $</b>.</p>
+      <button onclick="freispieleStarten()">¡Sí, jugar!</button>
+      <button class="dark" onclick="popupSchliessen()">Später</button>
+    </div>
   </div>
 
 </div>
@@ -278,6 +380,8 @@ const EINSATZ = 10;      // Kosten pro Dreh
 const GEWINN  = 25;      // pro richtiger Karte
 const JACKPOT = 50;      // Bonus bei 3 von 3
 const ZEIT    = 20;      // Sekunden pro Runde
+const GRATIS_GEWINN = 30;     // pro richtiger Antwort in den Freispielen
+const RUNDEN_BIS_ANGEBOT = 10; // nach so vielen Runden werden Freispiele angeboten
 const BONUS_SCHNELL = 15, BONUS_SEHR_SCHNELL = 10;   // Grenzen für x1,5 und x2
 // Achtung: Wenn du Gewinne erhöhst, auch in firestore.rules
 // die Obergrenze (250) anpassen!
@@ -286,15 +390,15 @@ const BONUS_SCHNELL = 15, BONUS_SEHR_SCHNELL = 10;   // Grenzen für x1,5 und x2
 // 2) SPIELSTAND – wird online in Firebase gespeichert
 //    (die Verbindung steht in der Datei firebase.js)
 // =====================================================
-let spieler = null;          // { name, geld }
+let spieler = null;          // { name, geld, fehler }
 let aktuelleKarten = [];
 
 function speichern() {
-  FB.speichereGeld(spieler.geld).catch(async fehler => {
+  FB.speichere(spieler.geld, spieler.fehler).catch(async fehler => {
     console.warn("Speichern fehlgeschlagen:", fehler);
     // Bei Fehler: Stand vom Server neu holen
     const daten = await FB.ladeSpieler();
-    if (daten) { spieler = daten; anzeige(); }
+    if (daten) { spieler = daten; anzeige(); handZeigen(); }
   });
 }
 function geldText(b) { return b.toLocaleString("de-DE") + " $"; }
@@ -339,6 +443,7 @@ function abmelden() { FB.ausloggen(); }
 // Wird von firebase.js aufgerufen, wenn sich der Login-Status ändert
 function loginGeaendert(daten) {
   spieler = daten;
+  if (spieler) { spieler.fehler = spieler.fehler || []; handZeigen(); }
   zeige(spieler ? "screenSpiel" : "screenLogin");
 }
 
@@ -382,17 +487,130 @@ function setzeKarte(symbol, bild) {
 Object.values(KARTEN).flat().forEach(k => { if (istBild(k[0])) new Image().src = k[0]; });
 
 // =====================================================
+// FEHLER-GEDÄCHTNIS + "HAND" (Spielkarten links)
+// =====================================================
+function karteZuBild(bild) { return Object.values(KARTEN).flat().find(k => k[0] === bild); }
+function offeneFehler() { return spieler.fehler.filter(f => karteZuBild(f.bild)); }
+
+function fehlerMerken(karte, eingabe) {
+  spieler.fehler = spieler.fehler.filter(f => f.bild !== karte[0]);
+  spieler.fehler.unshift({ bild: karte[0], wort: karte[1].split("|")[0], eingabe: eingabe.trim().slice(0, 40) });
+  spieler.fehler = spieler.fehler.slice(0, 30);
+}
+function fehlerErledigt(bild) { spieler.fehler = spieler.fehler.filter(f => f.bild !== bild); }
+
+function html(t) { return t.replace(/[&<>"]/g, z => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[z]); }
+
+// Markiert im richtigen Wort alles, was in der Eingabe fehlte oder falsch war
+function markiere(eingabe, richtig) {
+  const a = eingabe.toLowerCase().trim(), b = richtig.toLowerCase();
+  // Längste gemeinsame Teilfolge (LCS) berechnen
+  const T = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--)
+    for (let j = b.length - 1; j >= 0; j--)
+      T[i][j] = a[i] === b[j] ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]);
+  // Kaum Übereinstimmung → ganzes Wort markieren
+  if (T[0][0] < b.replace(/ /g, "").length * 0.5)
+    return `<span class="markiert">${html(richtig)}</span>`;
+  const treffer = new Array(b.length).fill(false);
+  let i = 0, j = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { treffer[j] = true; i++; j++; }
+    else if (T[i + 1][j] >= T[i][j + 1]) i++; else j++;
+  }
+  let aus = "";
+  for (let k = 0; k < richtig.length; k++) {
+    const z = html(richtig[k]);
+    aus += (treffer[k] || richtig[k] === " ") ? z : `<span class="markiert">${z}</span>`;
+  }
+  return aus.replace(/<\/span><span class="markiert">/g, "");
+}
+
+let letzteHandSpitze;            // undefined = erstes Anzeigen ohne Animation
+function handZeigen() {
+  const offen = offeneFehler();
+  const farben = [["♥", true], ["♠", false], ["♦", true]], werte = ["A", "K", "Q"];
+  let inhalt = "";
+  for (let i = 0; i < 3; i++) {
+    const f = offen[i];
+    if (!f) { inhalt += '<div class="kartenruecken">🂠</div>'; continue; }
+    const [farbe, rot] = farben[i];
+    const ecke = `${werte[i]}<br>${farbe}`;
+    const neu = (i === 0 && f.bild !== letzteHandSpitze && letzteHandSpitze !== undefined) ? " neu" : "";
+    inhalt += `<div class="spielkarte${neu}">
+        <div class="ecke ol${rot ? " rot" : ""}">${ecke}</div>
+        <div class="ecke ur${rot ? " rot" : ""}">${ecke}</div>
+        <img src="${f.bild}" alt="">
+        <div class="wort">${markiere(f.eingabe, f.wort)}</div>
+        ${f.eingabe ? `<div class="deine">${html(f.eingabe)}</div>` : '<div class="deine leer">(keine Antwort)</div>'}
+      </div>`;
+  }
+  document.getElementById("handKarten").innerHTML = inhalt;
+  letzteHandSpitze = offen[0] ? offen[0].bild : null;
+  document.getElementById("offenText").textContent =
+    offen.length ? offen.length + (offen.length === 1 ? " Wort" : " Wörter") + " zum Wiederholen" : "Keine Fehler – ¡genial!";
+}
+
+// =====================================================
+// FREISPIELE (Repaso-Modus)
+// =====================================================
+let freispiele = false, normalRunden = 0;
+
+function popupZeigen() {
+  const n = offeneFehler().length;
+  if (!n) return;
+  document.getElementById("popupAnzahl").textContent = n + (n === 1 ? " Fehlerwort" : " Fehlerwörter");
+  document.getElementById("popupGratis").classList.add("zeigen");
+}
+function popupSchliessen() { document.getElementById("popupGratis").classList.remove("zeigen"); }
+
+function freispieleStarten() {
+  popupSchliessen();
+  freispiele = true;
+  document.querySelector(".automat").classList.add("gratis");
+  document.getElementById("automatTitel").textContent = "★ TIRADAS GRATIS ★";
+  document.getElementById("btnGratisEnde").style.display = "";
+  document.getElementById("regeln").innerHTML =
+    "🎁 Freispiele: Drehen kostet nichts · jede richtige Antwort +30 $<br>Richtig = Karte ist bezahlt (PAGADO) und verschwindet aus deiner Hand<br>⏱ Zeitbonus x1,5 / x2 gilt weiter";
+  wahl.disabled = true;
+  document.getElementById("meldung").textContent = "¡Juega tu mano! 🃏";
+  drehKnopfText();
+}
+function freispieleBeenden() {
+  freispiele = false;
+  document.querySelector(".automat").classList.remove("gratis");
+  document.getElementById("automatTitel").textContent = "★ TRAGAPERRAS ★";
+  document.getElementById("btnGratisEnde").style.display = "none";
+  document.getElementById("regeln").innerHTML = REGELN_NORMAL;
+  wahl.disabled = false;
+  drehKnopfText();
+}
+function drehKnopfText() {
+  document.getElementById("btnDrehen").textContent = freispiele
+    ? "🎁 ¡Tirada gratis! (" + offeneFehler().length + " offen)"
+    : "🎰 ¡Girar! (−10 $)";
+}
+const REGELN_NORMAL = document.getElementById("regeln").innerHTML;
+
+// =====================================================
 // 6) DREHEN
 // =====================================================
 function drehen() {
-  if (spieler.geld < EINSATZ) {
-    alert("¡Sin dinero! Du bekommst 50 $ Rettungsgeld. 😉");
-    spieler.geld += 50;
+  let pool;
+  if (freispiele) {
+    // Nur die eigenen Fehlerwörter, Drehen kostet nichts
+    pool = offeneFehler().map(f => karteZuBild(f.bild));
+    if (!pool.length) { freispieleBeenden(); return; }
+  } else {
+    if (spieler.geld < EINSATZ) {
+      alert("¡Sin dinero! Du bekommst 50 $ Rettungsgeld. 😉");
+      spieler.geld += 50;
+    }
+    spieler.geld -= EINSATZ;
+    speichern(); anzeige();
+    pool = kartenPool();
   }
-  spieler.geld -= EINSATZ;
-  speichern(); anzeige();
-
-  const pool = kartenPool();
+  // bis zu 3 verschiedene Karten (bei weniger Fehlerwörtern bleiben Walzen leer)
   aktuelleKarten = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
 
   document.getElementById("btnDrehen").disabled = true;
@@ -405,7 +623,8 @@ function drehen() {
     const symbol = walze.querySelector(".symbol");
     const feld = document.getElementById("eingabe" + i);
     walze.className = "walze dreht";
-    feld.value = ""; feld.disabled = true;
+    walze.querySelector(".stempel")?.remove();
+    feld.value = ""; feld.disabled = true; feld.style.visibility = "";
     document.getElementById("loesung" + i).textContent = "";
 
     symbol.classList.remove("einflug");
@@ -416,6 +635,12 @@ function drehen() {
     // Walzen stoppen nacheinander – die Karte fliegt ein
     setTimeout(() => {
       clearInterval(timer);
+      if (!aktuelleKarten[i]) {              // leere Walze (Freispiele mit < 3 Wörtern)
+        symbol.textContent = "★"; walze.className = "walze leer";
+        feld.style.visibility = "hidden";
+        if (i === 2) drehenFertig();
+        return;
+      }
       setzeKarte(symbol, aktuelleKarten[i][0]);
       walze.className = "walze";
       void symbol.offsetWidth;
@@ -426,7 +651,7 @@ function drehen() {
 }
 
 function drehenFertig() {
-  for (let i = 0; i < 3; i++) document.getElementById("eingabe" + i).disabled = false;
+  for (let i = 0; i < aktuelleKarten.length; i++) document.getElementById("eingabe" + i).disabled = false;
   document.getElementById("eingabe0").focus();
   document.getElementById("btnPruefen").disabled = false;
   document.getElementById("meldung").textContent = "¿Cómo se dice en español?";
@@ -538,17 +763,26 @@ function pruefen() {
   if (!rundeLaeuft) return;
   const dauer = vergangen();
   timerStoppen();
-  let gewinn = 0, richtige = 0;
+  let gewinn = 0, richtige = 0, bezahlt = 0;
 
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < aktuelleKarten.length; i++) {
     const feld = document.getElementById("eingabe" + i);
-    const loesungen = aktuelleKarten[i][1].split("|");
+    const karte = aktuelleKarten[i];
+    const loesungen = karte[1].split("|");
     const ergebnis = bewerte(feld.value, loesungen);
     const walze = document.getElementById("walze" + i);
     const info = document.getElementById("loesung" + i);
     feld.disabled = true;
 
-    if (ergebnis === "ok") {
+    // Fehlergedächtnis: alles außer "ok" landet in der Hand
+    if (ergebnis !== "ok") fehlerMerken(karte, feld.value);
+
+    if (ergebnis === "ok" && freispiele) {
+      gewinn += GRATIS_GEWINN; richtige++; bezahlt++;
+      fehlerErledigt(karte[0]);
+      walze.classList.add("ok"); info.textContent = "✔ ¡Correcto!";
+      walze.insertAdjacentHTML("beforeend", '<div class="stempel">PAGADO</div>');
+    } else if (ergebnis === "ok") {
       gewinn += GEWINN; richtige++;
       walze.classList.add("ok"); info.textContent = "✔ ¡Correcto!";
     } else if (ergebnis === "akzent") {
@@ -562,8 +796,9 @@ function pruefen() {
     }
   }
 
-  // Zeitbonus
-  if (richtige === 3) gewinn += JACKPOT;
+  // Zeitbonus (Jackpot nur im normalen Spiel)
+  const jackpot = richtige === 3 && !freispiele;
+  if (jackpot) gewinn += JACKPOT;
   let faktor = 1;
   if (dauer < BONUS_SEHR_SCHNELL) faktor = 2;
   else if (dauer < BONUS_SCHNELL) faktor = 1.5;
@@ -572,7 +807,7 @@ function pruefen() {
     : " ⏱ " + dauer.toFixed(1).replace(".", ",") + " s" + (faktor > 1 && gewinn > 0 ? " (x" + String(faktor).replace(".", ",") + ")" : "");
 
   const meldung = document.getElementById("meldung");
-  if (richtige === 3) {
+  if (jackpot) {
     meldung.textContent = "💰 ¡JACKPOT! +" + geldText(gewinn) + zeitText;
     meldung.className = "meldung jackpot";
   } else if (gewinn > 0) {
@@ -587,7 +822,7 @@ function pruefen() {
       muenzenRegen(45); automatBlitz(); bonusSchild("x2!", "¡Rapidísimo!");
     } else if (faktor === 1.5) {
       muenzenRegen(20); bonusSchild("x1,5!", "¡Muy rápido!");
-    } else if (richtige === 3) {
+    } else if (jackpot) {
       muenzenRegen(12);
     }
   }
@@ -596,8 +831,23 @@ function pruefen() {
   spieler.geld += gewinn;
   speichern();
   if (gewinn > 0) geldHochzaehlen(vorher, spieler.geld); else anzeige();
+  handZeigen();
   document.getElementById("btnPruefen").disabled = true;
   document.getElementById("btnDrehen").disabled = false;
+
+  if (freispiele) {
+    drehKnopfText();
+    if (!offeneFehler().length) {            // alle Fehler bezahlt!
+      setTimeout(() => {
+        muenzenRegen(30); bonusSchild("¡PAGADO!", "Alle Fehler erledigt");
+        freispieleBeenden();
+        document.getElementById("meldung").textContent = "🃏 Deine Hand ist leer – ¡enhorabuena!";
+      }, 1300);
+    }
+  } else if (++normalRunden >= RUNDEN_BIS_ANGEBOT && offeneFehler().length) {
+    normalRunden = 0;
+    setTimeout(popupZeigen, 1800);           // Freispiele anbieten
+  }
 }
 
 // =====================================================
@@ -606,7 +856,8 @@ function pruefen() {
 for (let i = 0; i < 3; i++) {
   document.getElementById("eingabe" + i).addEventListener("keydown", e => {
     if (e.key !== "Enter") return;
-    if (i < 2) document.getElementById("eingabe" + (i + 1)).focus();
+    const naechstes = document.getElementById("eingabe" + (i + 1));
+    if (naechstes && !naechstes.disabled) naechstes.focus();
     else pruefen();
   });
 }
@@ -622,6 +873,6 @@ setTimeout(() => {
 </script>
 
 <!-- Firebase-Verbindung (Login, Speichern, Rangliste) -->
-<script type="module" src="firebase.js?v=3"></script>
+<script type="module" src="firebase.js?v=4"></script>
 </body>
 </html>
