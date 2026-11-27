@@ -264,6 +264,14 @@
   .stierBahn .b2 { animation-delay: -.16s; }
   @keyframes bein { from { transform: rotate(30deg); } to { transform: rotate(-30deg); } }
 
+  /* ============ LAMA + MACHU PICCHU (Perú) ============ */
+  .panorama { position: fixed; z-index: 980; pointer-events: none; border-radius: 22px; overflow: hidden;
+              animation: panorama 3.4s ease-in-out forwards; }
+  .panorama svg { width: 100%; height: 100%; display: block; }
+  @keyframes panorama { 0% { opacity: 0; } 15%, 80% { opacity: .96; } 100% { opacity: 0; } }
+  .lama { position: fixed; left: 0; top: 0; z-index: 990; pointer-events: none; font-size: 4.6rem;
+          line-height: 1; filter: drop-shadow(0 6px 6px #0007); }
+
   /* ============ LERN-EFFEKTE ============ */
   .eingaben input.treffer { border-color: #22c55e; box-shadow: 0 0 12px #22c55e; animation: hopsen .35s; }
   @keyframes hopsen { 40% { transform: translateY(-7px); } }
@@ -494,7 +502,7 @@ const GEWINN  = 25;      // pro richtiger Karte
 const JACKPOT = 50;      // Bonus bei 3 von 3
 const ZEIT    = 20;      // Sekunden pro Runde
 const GRATIS_GEWINN = 30;     // pro richtiger Antwort in den Freispielen
-const RUNDEN_BIS_ANGEBOT = 10; // nach so vielen Runden werden Freispiele angeboten
+const RUNDEN_BIS_ANGEBOT = 7;  // nach so vielen Runden werden Freispiele angeboten
 const BONUS_SCHNELL = 15, BONUS_SEHR_SCHNELL = 10;   // Grenzen für x1,5 und x2
 // Achtung: Wenn du Gewinne erhöhst, auch in firestore.rules
 // die Obergrenze (250) anpassen!
@@ -904,7 +912,7 @@ function serieWeiter() {
   serieAnzeigen();
   if (serie === 2) setTimeout(stierLauf, 1500);                 // 🇪🇸 Stier
   if (serie >= 3) {
-    if (serie === 3) setTimeout(() => bonusSchild("🔥 ¡EN LLAMAS!", "3× seguidas todo correcto"), 1500);
+    if (serie === 3) setTimeout(lamaLauf, 1500);                // 🇵🇪 Lama
     flammenAn();
   }
 }
@@ -983,6 +991,75 @@ function stierLauf() {
     wolke(r.left + 25, r.bottom - 8, "#c8a878");
   }, 110);
   setTimeout(() => { clearInterval(staub); s.remove(); }, 3100);
+}
+
+// Machu Picchu im Hintergrund + Lama hüpft über die Walzen
+const MACHU_SVG = `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cc4f2"/><stop offset="1" stop-color="#e9f6ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#himmel)"/>
+  <ellipse cx="80" cy="40" rx="45" ry="9" fill="#fff" opacity=".85"/>
+  <ellipse cx="300" cy="28" rx="35" ry="7" fill="#fff" opacity=".8"/>
+  <!-- ferne Berge -->
+  <path d="M0,150 L40,95 L75,120 L120,70 L165,115 L200,90 L240,130 L400,100 L400,220 L0,220 Z" fill="#8fb3a6"/>
+  <!-- Huayna Picchu (der spitze Berg) -->
+  <path d="M225,220 C232,150 250,70 278,48 C300,34 314,55 320,85 C328,125 345,170 370,220 Z" fill="#2f6b3a"/>
+  <path d="M262,90 C270,70 280,58 290,56 C284,72 276,92 270,120 Z" fill="#3f8a4b" opacity=".7"/>
+  <!-- Bergrücken mit der Ruinenstadt -->
+  <path d="M0,220 L0,165 C40,150 90,140 140,142 C190,144 220,150 250,165 L270,220 Z" fill="#4c8f3f"/>
+  <!-- Terrassen -->
+  <g stroke="#6fb85a" stroke-width="3" fill="none">
+    <path d="M20,180 C70,168 140,166 200,172"/>
+    <path d="M30,192 C80,182 150,180 215,186"/>
+    <path d="M40,204 C90,196 160,194 230,200"/>
+  </g>
+  <!-- Steinhäuser -->
+  <g fill="#9a9184" stroke="#6e665b" stroke-width="1">
+    <rect x="70" y="146" width="16" height="11"/><path d="M68,146 L78,138 L88,146 Z" fill="#7d7468"/>
+    <rect x="92" y="143" width="20" height="13"/><path d="M90,143 L102,134 L114,143 Z" fill="#7d7468"/>
+    <rect x="118" y="145" width="14" height="11"/>
+    <rect x="138" y="146" width="18" height="12"/><path d="M136,146 L147,138 L158,146 Z" fill="#7d7468"/>
+    <rect x="162" y="149" width="13" height="10"/>
+    <rect x="182" y="152" width="17" height="11"/><path d="M180,152 L190,145 L201,152 Z" fill="#7d7468"/>
+  </g>
+</svg>`;
+function lamaLauf() {
+  const automat = document.querySelector(".automat").getBoundingClientRect();
+  const walzen = [0, 1, 2].map(i => document.getElementById("walze" + i).getBoundingClientRect());
+
+  // Hintergrund: Machu Picchu über dem Automaten
+  const p = document.createElement("div");
+  p.className = "panorama"; p.innerHTML = MACHU_SVG;
+  Object.assign(p.style, { left: automat.left + "px", top: automat.top + "px",
+                           width: automat.width + "px", height: automat.height + "px" });
+  document.body.appendChild(p);
+
+  // Lama hüpft von rechts nach links über die drei Walzen
+  const l = document.createElement("div");
+  l.className = "lama"; l.textContent = "🦙";
+  document.body.appendChild(l);
+  const groesse = 74, boden = walzen[0].top + walzen[0].height * 0.45 - groesse / 2;   // landet mitten auf den Karten
+  const punkte = [automat.right + 30, ...walzen.slice().reverse().map(w => w.left + w.width / 2 - groesse / 2), automat.left - groesse - 30];
+  const bilder = [];
+  for (let k = 0; k < punkte.length - 1; k++) {
+    const a = punkte[k], b = punkte[k + 1];
+    for (let t = 0; t <= 1; t += 0.125) {
+      if (k > 0 && t === 0) continue;
+      const x = a + (b - a) * t, y = boden - Math.sin(Math.PI * t) * 120;
+      const kipp = (t - 0.5) * 24;                       // beim Sprung leicht neigen
+      bilder.push({ transform: `translate(${x}px, ${y}px) rotate(${kipp}deg)`, offset: (k + t) / (punkte.length - 1) });
+    }
+  }
+  l.animate(bilder, { duration: 3000, easing: "linear", fill: "forwards" });
+  // kleine Staubwolken bei jeder Landung
+  for (let k = 1; k < punkte.length - 1; k++)
+    setTimeout(() => wolke(punkte[k] + groesse / 2, boden + groesse, "#e9dcc0"), 3000 * k / (punkte.length - 1));
+
+  bonusSchild("¡Chévere!", "🇵🇪 Perú · 3× seguidas todo correcto");
+  setTimeout(() => { l.remove(); p.remove(); }, 3500);
 }
 
 // =====================================================
