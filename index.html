@@ -94,6 +94,13 @@
   .eingaben input { padding: 8px 6px; font-size: .95rem; text-align: center; }
   .loesung { font-size: .8rem; text-align: center; min-height: 34px; margin-top: 4px; color: #3a0000; font-weight: bold; }
 
+  /* Timer */
+  .timer { position: relative; height: 26px; background: #3a0000; border-radius: 13px;
+           overflow: hidden; margin-bottom: 10px; }
+  .timerbalken { position: absolute; left: 0; top: 0; bottom: 0; width: 100%;
+                 background: #22c55e; transition: width .1s linear, background .3s; }
+  .timertext { position: relative; z-index: 1; display: block; text-align: center;
+               line-height: 26px; font-weight: bold; color: #fff; text-shadow: 0 1px 2px #000; }
   .meldung { text-align: center; font-size: 1.25rem; font-weight: bold; min-height: 32px; margin: 6px 0 12px; }
   .jackpot { animation: blinken .3s 8; color: #ffcc00; }
   @keyframes blinken { 50% { opacity: .2; } }
@@ -150,6 +157,7 @@
 
     <div class="automat">
       <div class="titel">★ TRAGAPERRAS ★</div>
+      <div class="timer"><div class="timerbalken" id="timerBalken"></div><span class="timertext" id="timerText">⏱ 20 s</span></div>
       <div class="walzen">
         <div class="walze" id="walze0"><span class="symbol">❓</span></div>
         <div class="walze" id="walze1"><span class="symbol">❓</span></div>
@@ -167,7 +175,7 @@
     <button class="rot" id="btnDrehen" onclick="drehen()">🎰 ¡Girar! (−10 $)</button>
     <button id="btnPruefen" onclick="pruefen()" disabled>✔ Comprobar</button>
 
-    <p class="klein">Richtig mit Artikel: +25 $ · Akzent oder Artikel fehlt: +20 $<br>3 von 3 richtig = 💰 JACKPOT +50 $</p>
+    <p class="klein">Richtig mit Artikel: +25 $ · Akzent oder Artikel fehlt: +20 $<br>3 von 3 richtig = 💰 JACKPOT +50 $<br>⏱ 20 Sekunden Zeit · unter 15 s: Gewinn x1,5 · unter 10 s: Gewinn x2</p>
     <div class="knoepfe">
       <button class="dark" onclick="zeige('screenRangliste')">🏆 Rangliste</button>
       <button class="dark" onclick="abmelden()">Abmelden</button>
@@ -224,14 +232,11 @@ const NOMEN = {
     ["bilder/altavoz.jpg",    "el altavoz"]
   ],
   "⚽ Clase 10 – UNIDAD 2 – Las actividades extraescolares": [
-    ["bilder/ex_balones.jpg",   "el baloncesto|la actividad extraescolar|las actividades extraescolares|las extraescolares"],
     ["bilder/ex_tenis.jpg",     "el tenis"],
     ["bilder/ex_judo.jpg",      "el judo"],
     ["bilder/ex_balonmano.jpg", "el balonmano"],
-    ["bilder/ex_atletismo.jpg", "el atletismo"],
     ["bilder/ex_coro.jpg",      "el coro"],
     ["bilder/ex_libros.jpg",    "el club de lectura"],
-    ["bilder/ex_escritura.jpg", "el club de escritura|la escritura"],
     ["bilder/ex_huerto.jpg",    "el huerto escolar|el huerto"],
     ["bilder/ex_uniforme.jpg",  "el uniforme escolar|el uniforme"],
     ["bilder/ex_estudio.jpg",   "las clases particulares|las clases de refuerzo|las clases particulares de refuerzo"],
@@ -243,8 +248,10 @@ const KARTEN = NOMEN;
 const EINSATZ = 10;      // Kosten pro Dreh
 const GEWINN  = 25;      // pro richtiger Karte
 const JACKPOT = 50;      // Bonus bei 3 von 3
+const ZEIT    = 20;      // Sekunden pro Runde
+const BONUS_SCHNELL = 15, BONUS_SEHR_SCHNELL = 10;   // Grenzen für x1,5 und x2
 // Achtung: Wenn du Gewinne erhöhst, auch in firestore.rules
-// die Obergrenze (125) anpassen!
+// die Obergrenze (250) anpassen!
 
 // =====================================================
 // 2) SPIELSTAND – wird online in Firebase gespeichert
@@ -394,6 +401,34 @@ function drehenFertig() {
   document.getElementById("eingabe0").focus();
   document.getElementById("btnPruefen").disabled = false;
   document.getElementById("meldung").textContent = "¿Cómo se dice en español?";
+  timerStarten();
+}
+
+// =====================================================
+// TIMER
+// =====================================================
+let timerId = null, startZeit = 0, rundeLaeuft = false;
+
+function timerStarten() {
+  startZeit = Date.now();
+  rundeLaeuft = true;
+  timerId = setInterval(timerTick, 100);
+  timerTick();
+}
+function vergangen() { return (Date.now() - startZeit) / 1000; }
+function timerTick() {
+  const rest = Math.max(0, ZEIT - vergangen());
+  const balken = document.getElementById("timerBalken");
+  balken.style.width = (rest / ZEIT * 100) + "%";
+  const t = vergangen();
+  balken.style.background = t < BONUS_SEHR_SCHNELL ? "#22c55e" : t < BONUS_SCHNELL ? "#eab308" : "#ef4444";
+  const bonus = t < BONUS_SEHR_SCHNELL ? " · Bonus x2" : t < BONUS_SCHNELL ? " · Bonus x1,5" : "";
+  document.getElementById("timerText").textContent = "⏱ " + rest.toFixed(1).replace(".", ",") + " s" + bonus;
+  if (rest <= 0) pruefen();          // Zeit abgelaufen → automatisch prüfen
+}
+function timerStoppen() {
+  clearInterval(timerId);
+  rundeLaeuft = false;
 }
 
 // =====================================================
@@ -420,6 +455,9 @@ function bewerte(eingabe, loesungen) {
 }
 
 function pruefen() {
+  if (!rundeLaeuft) return;
+  const dauer = vergangen();
+  timerStoppen();
   let gewinn = 0, richtige = 0;
 
   for (let i = 0; i < 3; i++) {
@@ -444,15 +482,23 @@ function pruefen() {
     }
   }
 
+  // Zeitbonus
+  if (richtige === 3) gewinn += JACKPOT;
+  let faktor = 1;
+  if (dauer < BONUS_SEHR_SCHNELL) faktor = 2;
+  else if (dauer < BONUS_SCHNELL) faktor = 1.5;
+  gewinn = Math.round(gewinn * faktor);
+  const zeitText = dauer >= ZEIT ? " ⏰ Zeit abgelaufen!"
+    : " ⏱ " + dauer.toFixed(1).replace(".", ",") + " s" + (faktor > 1 && gewinn > 0 ? " (x" + String(faktor).replace(".", ",") + ")" : "");
+
   const meldung = document.getElementById("meldung");
   if (richtige === 3) {
-    gewinn += JACKPOT;
-    meldung.textContent = "💰 ¡JACKPOT! +" + geldText(gewinn);
+    meldung.textContent = "💰 ¡JACKPOT! +" + geldText(gewinn) + zeitText;
     meldung.className = "meldung jackpot";
   } else if (gewinn > 0) {
-    meldung.textContent = "¡Bien! +" + geldText(gewinn);
+    meldung.textContent = "¡Bien! +" + geldText(gewinn) + zeitText;
   } else {
-    meldung.textContent = "¡Qué pena! Nächstes Mal 🍀";
+    meldung.textContent = "¡Qué pena! Nächstes Mal 🍀" + zeitText;
   }
 
   spieler.geld += gewinn;
