@@ -67,13 +67,23 @@
   }
   .walzen { display: flex; gap: 8px; }
   .walze {
-    flex: 1; background: #fff; border-radius: 12px; height: 120px;
+    flex: 1; background: #fff; border-radius: 12px; height: 180px;
     display: flex; align-items: center; justify-content: center;
     font-size: 4rem; box-shadow: inset 0 8px 12px #0005, inset 0 -8px 12px #0005;
-    overflow: hidden;
+    overflow: hidden; padding: 6px;
   }
-  .walze.dreht .symbol { animation: wackeln .08s infinite; filter: blur(1px); }
-  @keyframes wackeln { 50% { transform: translateY(6px); } }
+  .symbol { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+  .symbol img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; }
+  .walze.dreht .symbol { animation: wackeln .08s infinite; filter: blur(2px); }
+  @keyframes wackeln { 50% { transform: translateY(10px); } }
+
+  /* Karte fliegt ein */
+  .symbol.einflug { animation: einfliegen .6s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes einfliegen {
+    0%   { transform: translateY(-260px) rotate(-30deg) scale(.3); opacity: 0; }
+    70%  { transform: translateY(8px) rotate(4deg) scale(1.08); opacity: 1; }
+    100% { transform: translateY(0) rotate(0) scale(1); }
+  }
   .walze.ok   { background: #b7f7c7; }
   .walze.halb { background: #fff1a8; }
   .walze.nein { background: #ffb3b3; }
@@ -136,10 +146,25 @@
 
 <script>
 // =====================================================
-// 1) BILDKARTEN – Bild (Emoji) + richtige Vokabel(n)
+// 1) BILDKARTEN – Bild + richtige Vokabel(n)
+//    Bild = Dateiname im Ordner "bilder" ODER ein Emoji.
 //    Mehrere richtige Antworten? Einfach mit | trennen.
+//    NEUE KARTE: Bild in den Ordner "bilder" hochladen und
+//    hier eine Zeile ["bilder/name.jpg", "la palabra"] ergänzen.
 // =====================================================
 const KARTEN = {
+  "🏠 La casa": [
+    ["bilder/cocina.jpg", "la cocina"],
+    ["bilder/bano.jpg",   "el baño|el cuarto de baño"],
+    ["bilder/ducha.jpg",  "la ducha"],
+    ["bilder/lavabo.jpg", "el lavabo"],
+    ["bilder/sofa.jpg",   "el sofá"],
+    ["bilder/tele.jpg",   "la tele|el televisor|la televisión"],
+    ["bilder/nevera.jpg", "la nevera|el frigorífico"],
+    ["bilder/jardin.jpg", "el jardín"],
+    ["bilder/llave.jpg",  "la llave"],
+    ["bilder/gato.jpg",   "el gato"]
+  ],
   "👕 La ropa": [
     ["👕", "la camiseta"], ["👖", "los pantalones|los vaqueros"],
     ["👗", "el vestido"], ["👟", "las zapatillas"],
@@ -217,6 +242,15 @@ function kartenPool() {
   return wahl.value === "alle" ? Object.values(KARTEN).flat() : KARTEN[wahl.value];
 }
 
+// Bild oder Emoji in eine Walze setzen
+function istBild(b) { return /\.(png|jpe?g|gif|webp|svg)$/i.test(b); }
+function setzeKarte(symbol, bild) {
+  symbol.innerHTML = istBild(bild) ? `<img src="${bild}" alt="">` : bild;
+}
+
+// Alle Bilder vorladen, damit beim Drehen nichts ruckelt
+Object.values(KARTEN).flat().forEach(k => { if (istBild(k[0])) new Image().src = k[0]; });
+
 // =====================================================
 // 4) DREHEN
 // =====================================================
@@ -246,15 +280,18 @@ function drehen() {
     document.getElementById("loesung" + i).textContent = "";
 
     // Während des Drehens wechseln die Bilder schnell
+    symbol.classList.remove("einflug");
     const timer = setInterval(() => {
-      symbol.textContent = pool[Math.floor(Math.random() * pool.length)][0];
-    }, 70);
+      setzeKarte(symbol, pool[Math.floor(Math.random() * pool.length)][0]);
+    }, 80);
 
-    // Walzen stoppen nacheinander
+    // Walzen stoppen nacheinander – die Karte fliegt ein
     setTimeout(() => {
       clearInterval(timer);
-      symbol.textContent = aktuelleKarten[i][0];
+      setzeKarte(symbol, aktuelleKarten[i][0]);
       walze.className = "walze";
+      void symbol.offsetWidth;            // Animation neu starten
+      symbol.classList.add("einflug");
       if (i === 2) drehenFertig();
     }, 900 + i * 500);
   }
