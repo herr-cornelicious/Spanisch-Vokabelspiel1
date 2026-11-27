@@ -93,6 +93,7 @@ window.FB = {
       "auth/too-many-requests":    "Zu viele Versuche – warte kurz.",
       "auth/network-request-failed": "Keine Internetverbindung.",
       "auth/api-key-not-valid.-please-pass-a-valid-api-key.": "Firebase-Schlüssel ungültig (auth/api-key-not-valid).",
+      "auth/operation-not-allowed": "In Firebase ist die Anmeldung per E-Mail/Passwort noch nicht aktiviert.",
       "auth/configuration-not-found": "In Firebase ist die Anmeldung per E-Mail/Passwort noch nicht aktiviert."
     };
     return texte[e.code] || ("Fehler: " + (e.code || e.message));
