@@ -178,6 +178,49 @@
   .popupbox p { color: #ddd; margin-bottom: 18px; line-height: 1.4; }
   @keyframes popupRein { from { transform: scale(.3) rotate(-8deg); opacity: 0; } }
 
+  /* ============ SHOP + ITEMS ============ */
+  #screenShop { max-width: 640px; margin: 0 auto; }
+  .konto small { display: block; color: #ffcc00aa; font-size: .8rem; margin-top: 2px; }
+  .itemleiste { display: flex; gap: 8px; margin-bottom: 10px; }
+  .itemleiste button {
+    flex: 1; margin: 0; padding: 8px 4px; font-size: 1rem; background: #1c1c1c; color: #fff;
+    border: 2px solid #ffcc00; border-radius: 12px;
+  }
+  .itemleiste button small { display: block; font-size: .7rem; font-weight: normal; color: #ccc; }
+  .itemleiste button.passiv { border-style: dashed; cursor: default; }
+  .itemleiste button.shopKnopf { flex: .7; border-color: #22c55e; }
+  .shopKopf { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 16px; }
+  .shopKopf h1 { margin: 0; }
+  .shopGeld { font-size: 1.5rem; font-weight: bold; color: #ffcc00; }
+  .shopAbschnitt { color: #ffcc00; margin: 18px 0 10px; font-size: 1.15rem; }
+  .shopListe { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+  .ware { background: #151515; border: 2px solid #333; border-radius: 14px; padding: 12px; text-align: center; }
+  .ware.aktiv { border-color: #22c55e; box-shadow: 0 0 10px #22c55e66; }
+  .ware .symbolGross { font-size: 2.4rem; }
+  .ware .wname { font-weight: bold; margin: 4px 0; }
+  .ware .wtext { font-size: .8rem; color: #aaa; min-height: 2.4em; margin-bottom: 8px; }
+  .ware .anzahl { font-size: .85rem; color: #ffcc00; margin-bottom: 6px; }
+  .ware button { margin: 0; padding: 9px; font-size: .95rem; }
+  .ware .vorschau { height: 54px; border-radius: 10px; margin-bottom: 6px; border: 2px solid #0006; }
+  .pistaText { color: #0a5a1f !important; background: #fffbe0; border-radius: 6px; padding: 1px 4px; text-shadow: none !important; }
+  .automat:not(.gratis)[class*="d-"] .loesung { color: #fff; text-shadow: 0 1px 3px #000; }
+
+  /* Automaten-Designs (im Freispiel bleibt der Automat grün) */
+  .automat.d-neon:not(.gratis) { background: linear-gradient(#25003f, #4a0080);
+    box-shadow: 0 0 25px #ff2bd6, 0 0 50px #00e5ff55, inset 0 0 0 4px #ff6be6; }
+  .automat.d-neon:not(.gratis) .titel { color: #ff9cf0; text-shadow: 0 0 8px #ff2bd6; }
+  .automat.d-barcelona:not(.gratis) {
+    background: repeating-conic-gradient(from 20deg, #f4a259 0 25%, #5b8e7d 0 50%, #f4e285 0 75%, #3d7ab8 0) 0 0 / 34px 34px;
+    box-shadow: 0 0 25px #f4a25966, inset 0 0 0 5px #fff; }
+  .automat.d-barcelona:not(.gratis) .titel, .automat.d-mexico:not(.gratis) .titel,
+  .automat.d-andes:not(.gratis) .titel { color: #fff; text-shadow: 0 2px 4px #000; }
+  .automat.d-mexico:not(.gratis) {
+    background: repeating-linear-gradient(90deg, #ff006e 0 40px, #fb5607 40px 80px, #ffbe0b 80px 120px, #3a86ff 120px 160px, #8338ec 160px 200px);
+    box-shadow: 0 0 25px #ff006e66, inset 0 0 0 5px #fff; }
+  .automat.d-andes:not(.gratis) {
+    background: repeating-linear-gradient(45deg, #c1121f 0 10px, #fdf0d5 10px 14px, #003049 14px 24px, #fdf0d5 24px 28px);
+    box-shadow: 0 0 25px #c1121f66, inset 0 0 0 5px #fdf0d5; }
+
   /* ============ TON-KNOPF ============ */
   .tonKnopf {
     position: fixed; top: 10px; right: 10px; z-index: 1002; width: 50px; height: 50px; padding: 0;
@@ -450,6 +493,7 @@
     </div>
 
     <div class="meldung" id="meldung">Drück auf ¡Girar!</div>
+    <div class="itemleiste" id="itemleiste"></div>
 
     <button class="rot" id="btnDrehen" onclick="drehen()">🎰 ¡Girar! (−10 $)</button>
     <button id="btnPruefen" onclick="pruefen()" disabled>✔ Comprobar</button>
@@ -458,6 +502,7 @@
     <p class="klein" id="regeln">Richtig mit Artikel: +25 $ · Akzent oder Artikel fehlt: +20 $<br>3 von 3 richtig = 💰 JACKPOT +50 $<br>⏱ 20 Sekunden Zeit · unter 15 s: Gewinn x1,5 · unter 10 s: Gewinn x2</p>
     <div class="knoepfe">
       <button class="dark" onclick="zeige('screenRangliste')">🏆 Rangliste</button>
+      <button class="dark" onclick="zeige('screenShop')">🛒 Tienda</button>
       <button class="dark" onclick="abmelden()">Abmelden</button>
     </div>
     </div><!-- /hauptspalte -->
@@ -467,8 +512,21 @@
   <!-- ===== BILDSCHIRM 3: Rangliste ===== -->
   <div class="screen" id="screenRangliste">
     <h1>🏆 <span class="gold">Ranking</span></h1>
-    <p class="sub">Die Top 10 – live</p>
+    <p class="sub">Die Top 10 – insgesamt verdient (live)</p>
     <ul class="liste" id="ranglisteListe"><li>Cargando...</li></ul>
+    <button onclick="zeige('screenSpiel')">← Zurück zum Automaten</button>
+  </div>
+
+  <!-- ===== BILDSCHIRM 4: Shop ===== -->
+  <div class="screen" id="screenShop">
+    <div class="shopKopf"><h1>🛒 <span class="gold">Tienda</span></h1><div class="shopGeld" id="shopGeld"></div></div>
+    <h2 class="shopAbschnitt">💡 Lernhilfen <small style="color:#aaa;font-size:.8rem">(höchstens 5 von jeder)</small></h2>
+    <div class="shopListe" id="shopHilfen"></div>
+    <h2 class="shopAbschnitt">🎰 Automaten-Designs</h2>
+    <div class="shopListe" id="shopDesigns"></div>
+    <h2 class="shopAbschnitt">🏅 Abzeichen</h2>
+    <div class="shopListe" id="shopAbzeichen"></div>
+    <p class="klein" style="margin:16px 0">Die Rangliste zählt dein <b>insgesamt verdientes</b> Geld – Einkaufen kostet dich also keinen Platz.</p>
     <button onclick="zeige('screenSpiel')">← Zurück zum Automaten</button>
   </div>
 
@@ -565,12 +623,21 @@ const BONUS_SCHNELL = 15, BONUS_SEHR_SCHNELL = 10;   // Grenzen für x1,5 und x2
 let spieler = null;          // { name, geld, fehler }
 let aktuelleKarten = [];
 
-function speichern() {
-  FB.speichere(spieler.geld, spieler.fehler).catch(async fehler => {
+let letzteSpeicherung = 0, speicherTimer = null;
+function speichern() {                       // fasst schnelle Änderungen (z. B. Einkäufe) zusammen
+  clearTimeout(speicherTimer);
+  speicherTimer = setTimeout(jetztSpeichern, Math.max(0, letzteSpeicherung + 1150 - Date.now()));
+}
+function jetztSpeichern() {
+  letzteSpeicherung = Date.now();
+  FB.speichere({
+    geld: spieler.geld, gesamt: spieler.gesamt, fehler: spieler.fehler,
+    inventar: spieler.inventar, besitz: spieler.besitz, aktiv: spieler.aktiv
+  }).catch(async fehler => {
     console.warn("Speichern fehlgeschlagen:", fehler);
     // Bei Fehler: Stand vom Server neu holen
     const daten = await FB.ladeSpieler();
-    if (daten) { spieler = daten; anzeige(); handZeigen(); }
+    if (daten) { spieler = daten; spielerVorbereiten(); anzeige(); handZeigen(); itemleisteZeigen(); }
   });
 }
 function geldText(b) { return b.toLocaleString("de-DE") + " $"; }
@@ -583,6 +650,7 @@ function zeige(id) {
   document.getElementById(id).classList.add("active");
   if (id === "screenSpiel") anzeige();
   if (id === "screenRangliste") ranglisteStarten();
+  if (id === "screenShop") shopZeigen();
   else if (ranglisteStopp) { ranglisteStopp(); ranglisteStopp = null; }
 }
 
@@ -613,15 +681,24 @@ async function einloggen() {
 function abmelden() { FB.ausloggen(); }
 
 // Wird von firebase.js aufgerufen, wenn sich der Login-Status ändert
+function spielerVorbereiten() {
+  spieler.fehler = spieler.fehler || [];
+  if (typeof spieler.gesamt !== "number") spieler.gesamt = spieler.geld;   // bisherige Spieler:innen
+  spieler.inventar = spieler.inventar || {};
+  spieler.besitz = spieler.besitz || [];
+  spieler.aktiv = spieler.aktiv || {};
+}
 function loginGeaendert(daten) {
   spieler = daten;
-  if (spieler) { spieler.fehler = spieler.fehler || []; handZeigen(); }
+  if (spieler) { spielerVorbereiten(); handZeigen(); designAnwenden(); itemleisteZeigen(); }
   zeige(spieler ? "screenSpiel" : "screenLogin");
 }
 
 function anzeige() {
   if (!spieler) return;
-  document.getElementById("kontoName").textContent = "¡Hola, " + spieler.name + "!";
+  const abz = spieler.aktiv && spieler.aktiv.abzeichen ? " " + spieler.aktiv.abzeichen : "";
+  document.getElementById("kontoName").innerHTML = "¡Hola, " + html(spieler.name) + abz + "!" +
+    "<small>🏆 Insgesamt: " + geldText(spieler.gesamt || 0) + "</small>";
   document.getElementById("kontoGeld").textContent = geldText(spieler.geld);
 }
 
@@ -636,8 +713,8 @@ function ranglisteStarten() {
     document.getElementById("ranglisteListe").innerHTML = eintraege.map((e, i) => `
       <li class="${e.ichSelbst ? "ich" : ""}">
         <span class="platz">${medaillen[i] || (i + 1) + "."}</span>
-        <span class="spielername">${e.name.replace(/[<>&]/g, "")}</span>
-        <span class="punkte">${geldText(e.geld)}</span>
+        <span class="spielername">${e.name.replace(/[<>&]/g, "")} ${e.abzeichen ? e.abzeichen.replace(/[<>&"]/g, "") : ""}</span>
+        <span class="punkte">${geldText(e.gesamt)}</span>
       </li>`).join("") || "<li>Noch niemand da – spiel los!</li>";
   });
 }
@@ -1410,21 +1487,157 @@ function handFaechern(danach) {
 }
 
 // =====================================================
+// SHOP + INVENTAR
+// =====================================================
+const MAX_ITEMS = 5;
+const SHOP = {
+  hilfen: [
+    { id: "pista",  icon: "💡", name: "Pista",      preis: 40, text: "Zeigt Artikel und ersten Buchstaben eines Wortes." },
+    { id: "zeit",   icon: "⏳", name: "Más tiempo", preis: 30, text: "+10 Sekunden für die laufende Runde." },
+    { id: "escudo", icon: "🛡️", name: "Escudo",     preis: 60, text: "Rettet deine Serie einmal bei einem Fehler (ab 2× seguidas, wirkt automatisch)." }
+  ],
+  designs: [
+    { id: "clasico",   name: "Clásico",   preis: 0,   vorschau: "linear-gradient(#c9a227, #7a5c00)" },
+    { id: "neon",      name: "Neón",      preis: 300, vorschau: "linear-gradient(#25003f, #4a0080)" },
+    { id: "barcelona", name: "Barcelona", preis: 500, vorschau: "repeating-conic-gradient(from 20deg, #f4a259 0 25%, #5b8e7d 0 50%, #f4e285 0 75%, #3d7ab8 0) 0 0 / 20px 20px" },
+    { id: "mexico",    name: "México",    preis: 500, vorschau: "repeating-linear-gradient(90deg, #ff006e 0 16px, #fb5607 16px 32px, #ffbe0b 32px 48px, #3a86ff 48px 64px, #8338ec 64px 80px)" },
+    { id: "andes",     name: "Andes",     preis: 500, vorschau: "repeating-linear-gradient(45deg, #c1121f 0 6px, #fdf0d5 6px 8px, #003049 8px 14px, #fdf0d5 14px 16px)" }
+  ],
+  abzeichen: [
+    { id: "lama",   icon: "🦙", name: "Llama",   preis: 100 },
+    { id: "toro",   icon: "🐂", name: "Toro",    preis: 100 },
+    { id: "cactus", icon: "🌵", name: "Cactus",  preis: 100 },
+    { id: "chile",  icon: "🌶️", name: "Chile",   preis: 150 },
+    { id: "corona", icon: "👑", name: "Corona",  preis: 1000 }
+  ]
+};
+function anzahl(id) { return (spieler.inventar && spieler.inventar[id]) || 0; }
+
+function kaufeHilfe(id) {
+  const w = SHOP.hilfen.find(x => x.id === id);
+  if (anzahl(id) >= MAX_ITEMS) return;
+  if (spieler.geld < w.preis) { alert("Dafür reicht dein Geld noch nicht. 😉"); return; }
+  spieler.geld -= w.preis;
+  spieler.inventar[id] = anzahl(id) + 1;
+  SOUND.muenze(); SOUND.muenze(0.08);
+  speichern(); shopZeigen(); anzeige(); itemleisteZeigen();
+}
+function kaufeOderNutze(art, id) {          // art: "design" oder "abzeichen"
+  const liste = art === "design" ? SHOP.designs : SHOP.abzeichen;
+  const w = liste.find(x => x.id === id);
+  const besitzt = w.preis === 0 || spieler.besitz.includes(id);
+  if (!besitzt) {
+    if (spieler.geld < w.preis) { alert("Dafür reicht dein Geld noch nicht. 😉"); return; }
+    spieler.geld -= w.preis;
+    spieler.besitz.push(id);
+    SOUND.fanfare();
+  }
+  if (art === "design") spieler.aktiv.design = id;
+  else spieler.aktiv.abzeichen = spieler.aktiv.abzeichen === w.icon && besitzt ? "" : w.icon;  // nochmal tippen = ablegen
+  speichern(); designAnwenden(); shopZeigen(); anzeige();
+}
+function designAnwenden() {
+  const a = document.querySelector(".automat");
+  SHOP.designs.forEach(d => a.classList.remove("d-" + d.id));
+  if (spieler.aktiv.design && spieler.aktiv.design !== "clasico") a.classList.add("d-" + spieler.aktiv.design);
+}
+
+function shopZeigen() {
+  document.getElementById("shopGeld").textContent = geldText(spieler.geld);
+  const knopf = (text, aktion, aus = false) => `<button ${aus ? "disabled" : ""} onclick="${aktion}">${text}</button>`;
+  document.getElementById("shopHilfen").innerHTML = SHOP.hilfen.map(w => {
+    const n = anzahl(w.id), voll = n >= MAX_ITEMS;
+    return `<div class="ware"><div class="symbolGross">${w.icon}</div><div class="wname">${w.name}</div>
+      <div class="wtext">${w.text}</div><div class="anzahl">Du hast: ${n} / ${MAX_ITEMS}</div>
+      ${knopf(voll ? "Voll" : "Kaufen · " + geldText(w.preis), `kaufeHilfe('${w.id}')`, voll || spieler.geld < w.preis)}</div>`;
+  }).join("");
+  document.getElementById("shopDesigns").innerHTML = SHOP.designs.map(w => {
+    const besitzt = w.preis === 0 || spieler.besitz.includes(w.id);
+    const aktiv = (spieler.aktiv.design || "clasico") === w.id;
+    const text = aktiv ? "✔ Aktiv" : besitzt ? "Benutzen" : "Kaufen · " + geldText(w.preis);
+    return `<div class="ware${aktiv ? " aktiv" : ""}"><div class="vorschau" style="background:${w.vorschau}"></div>
+      <div class="wname">${w.name}</div>
+      ${knopf(text, `kaufeOderNutze('design','${w.id}')`, aktiv || (!besitzt && spieler.geld < w.preis))}</div>`;
+  }).join("");
+  document.getElementById("shopAbzeichen").innerHTML = SHOP.abzeichen.map(w => {
+    const besitzt = spieler.besitz.includes(w.id);
+    const aktiv = spieler.aktiv.abzeichen === w.icon;
+    const text = aktiv ? "✔ Aktiv (ablegen)" : besitzt ? "Anstecken" : "Kaufen · " + geldText(w.preis);
+    return `<div class="ware${aktiv ? " aktiv" : ""}"><div class="symbolGross">${w.icon}</div>
+      <div class="wname">${w.name}</div><div class="wtext">Erscheint neben deinem Namen in der Rangliste.</div>
+      ${knopf(text, `kaufeOderNutze('abzeichen','${w.id}')`, !besitzt && spieler.geld < w.preis)}</div>`;
+  }).join("");
+}
+
+// Item-Leiste unter dem Automaten
+let zeitGenutzt = false;
+const pistaGenutzt = new Set();
+function itemleisteZeigen() {
+  if (!spieler) return;
+  const p = anzahl("pista"), z = anzahl("zeit"), e = anzahl("escudo");
+  document.getElementById("itemleiste").innerHTML = `
+    <button onclick="nutzePista()" ${!rundeLaeuft || !p ? "disabled" : ""} title="Pista einsetzen">💡 ${p}<small>Pista</small></button>
+    <button onclick="nutzeZeit()" ${!rundeLaeuft || !z || zeitGenutzt ? "disabled" : ""} title="+10 Sekunden">⏳ ${z}<small>+10 s</small></button>
+    <button class="passiv" title="Wirkt automatisch ab 2× seguidas">🛡️ ${e}<small>Escudo</small></button>
+    <button class="shopKnopf" onclick="zeige('screenShop')">🛒<small>Tienda</small></button>`;
+}
+function pistaText(wort) {
+  const m = wort.match(/^(el|la|los|las) (.+)$/);
+  const art = m ? m[1] + " " : "", rest = m ? m[2] : wort;
+  return art + rest[0] + rest.slice(1).replace(/[^ ]/g, "_");
+}
+function nutzePista() {
+  if (!rundeLaeuft || !anzahl("pista")) return;
+  // Feld mit Fokus, sonst das erste noch nicht gelöste Feld ohne Tipp
+  const fokus = document.activeElement && document.activeElement.id.startsWith("eingabe") ? +document.activeElement.id.slice(-1) : -1;
+  const kandidaten = aktuelleKarten.map((k, i) => i).filter(i =>
+    !pistaGenutzt.has(i) && !document.getElementById("eingabe" + i).classList.contains("treffer"));
+  const i = kandidaten.includes(fokus) ? fokus : kandidaten[0];
+  if (i === undefined) return;
+  pistaGenutzt.add(i);
+  spieler.inventar.pista = anzahl("pista") - 1;
+  const info = document.getElementById("loesung" + i);
+  info.textContent = "💡 " + pistaText(aktuelleKarten[i][1].split("|")[0]);
+  info.classList.add("pistaText");
+  document.getElementById("eingabe" + i).focus();
+  SOUND.richtig(); speichern(); itemleisteZeigen();
+}
+function nutzeZeit() {
+  if (!rundeLaeuft || !anzahl("zeit") || zeitGenutzt) return;
+  zeitGenutzt = true;
+  zeitLimit += 10;
+  spieler.inventar.zeit = anzahl("zeit") - 1;
+  bonusSchild("+10 s", "⏳ Más tiempo");
+  SOUND.boing(); speichern(); itemleisteZeigen();
+}
+// Escudo: wird bei einem Fehler in einer Serie (ab 2×) automatisch verbraucht
+function escudoRettet() {
+  if (serie < 2 || !anzahl("escudo")) return false;
+  spieler.inventar.escudo = anzahl("escudo") - 1;
+  setTimeout(() => bonusSchild("🛡️ ¡Escudo!", "Deine Serie bleibt erhalten"), 700);
+  itemleisteZeigen();
+  return true;
+}
+
+// =====================================================
 // TIMER
 // =====================================================
-let timerId = null, startZeit = 0, rundeLaeuft = false;
+let timerId = null, startZeit = 0, rundeLaeuft = false, zeitLimit = ZEIT;
 
 function timerStarten() {
   startZeit = Date.now();
   rundeLaeuft = true;
+  zeitLimit = ZEIT; zeitGenutzt = false; pistaGenutzt.clear();
+  document.querySelectorAll(".loesung").forEach(l => l.classList.remove("pistaText"));
+  itemleisteZeigen();
   timerId = setInterval(timerTick, 100);
   timerTick();
 }
 function vergangen() { return (Date.now() - startZeit) / 1000; }
 function timerTick() {
-  const rest = Math.max(0, ZEIT - vergangen());
+  const rest = Math.max(0, zeitLimit - vergangen());
   const balken = document.getElementById("timerBalken");
-  balken.style.width = (rest / ZEIT * 100) + "%";
+  balken.style.width = Math.min(100, rest / ZEIT * 100) + "%";
   const t = vergangen();
   balken.style.background = t < BONUS_SEHR_SCHNELL ? "#22c55e" : t < BONUS_SCHNELL ? "#eab308" : "#ef4444";
   const bonus = t < BONUS_SEHR_SCHNELL ? " · Bonus x2" : t < BONUS_SCHNELL ? " · Bonus x1,5" : "";
@@ -1473,6 +1686,7 @@ function pruefen() {
     const ergebnis = bewerte(feld.value, loesungen);
     const walze = document.getElementById("walze" + i);
     const info = document.getElementById("loesung" + i);
+    info.classList.remove("pistaText");
     feld.disabled = true;
 
     // Fehlergedächtnis: alles außer "ok" landet in der Hand
@@ -1505,7 +1719,7 @@ function pruefen() {
   if (dauer < BONUS_SEHR_SCHNELL) faktor = 2;
   else if (dauer < BONUS_SCHNELL) faktor = 1.5;
   gewinn = Math.round(gewinn * faktor);
-  const zeitText = dauer >= ZEIT ? " ⏰ Zeit abgelaufen!"
+  const zeitText = dauer >= zeitLimit ? " ⏰ Zeit abgelaufen!"
     : " ⏱ " + dauer.toFixed(1).replace(".", ",") + " s" + (faktor > 1 && gewinn > 0 ? " (x" + String(faktor).replace(".", ",") + ")" : "");
 
   const meldung = document.getElementById("meldung");
@@ -1532,13 +1746,14 @@ function pruefen() {
   if (jackpot) { jackpotSirene(); konfetti(); }
   else if (richtige > 0) SOUND.richtig();
   if (fehlerWoerter.length) { SOUND.falsch(); sprechen(fehlerWoerter); }   // 🔊 richtige Aussprache
-  if (dauer >= ZEIT) setTimeout(schildkroete, 400);   // 🇪🇨 Zeit abgelaufen
-  if (!freispiele) { if (jackpot) serieWeiter(); else serieVorbei(); }
+  if (dauer >= zeitLimit) setTimeout(schildkroete, 400);   // 🇪🇨 Zeit abgelaufen
+  if (!freispiele) { if (jackpot) serieWeiter(); else if (!escudoRettet()) serieVorbei(); }
 
   const vorher = spieler.geld;
   spieler.geld += gewinn;
+  spieler.gesamt += gewinn;
   speichern();
-  if (gewinn > 0) geldHochzaehlen(vorher, spieler.geld); else anzeige();
+  if (gewinn > 0) { geldHochzaehlen(vorher, spieler.geld); setTimeout(anzeige, 950); } else anzeige();
   if (freispiele && bezahlteKarten.length && !offeneFehler().length) {
     handFaechern(handZeigen);                // Hand leer → Karten fliegen als Fächer davon
   } else {
@@ -1547,6 +1762,7 @@ function pruefen() {
   }
   document.getElementById("btnPruefen").disabled = true;
   document.getElementById("btnDrehen").disabled = false;
+  itemleisteZeigen();
 
   if (freispiele) {
     drehKnopfText();
@@ -1598,6 +1814,6 @@ setTimeout(() => {
 </script>
 
 <!-- Firebase-Verbindung (Login, Speichern, Rangliste) -->
-<script type="module" src="firebase.js?v=4"></script>
+<script type="module" src="firebase.js?v=5"></script>
 </body>
 </html>

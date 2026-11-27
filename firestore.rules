@@ -6,29 +6,50 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     match /spieler/{uid} {
+      // Gesamtsumme vor der Änderung (ältere Konten haben noch keine → Kontostand)
+      function gesamtVorher() { return resource.data.get('gesamt', resource.data.geld); }
+      function gesamtNeu() { return request.resource.data.get('gesamt', gesamtVorher()); }
+      // Lernhilfen: nur diese drei, jeweils 0 bis 5
+      function itemsOk(inv) {
+        return inv is map && inv.keys().hasOnly(['pista', 'zeit', 'escudo'])
+          && inv.get('pista', 0) is int && inv.get('pista', 0) >= 0 && inv.get('pista', 0) <= 5
+          && inv.get('zeit', 0) is int && inv.get('zeit', 0) >= 0 && inv.get('zeit', 0) <= 5
+          && inv.get('escudo', 0) is int && inv.get('escudo', 0) >= 0 && inv.get('escudo', 0) <= 5;
+      }
+
       // Rangliste lesen: alle angemeldeten Spieler:innen
       allow read: if request.auth != null;
 
       // Neues Konto: nur für sich selbst, Startgeld genau 100
       allow create: if request.auth != null
         && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'geld', 'zeit'])
+        && request.resource.data.keys().hasOnly(['name', 'geld', 'gesamt', 'zeit'])
         && request.resource.data.name is string
         && request.resource.data.name.matches('^[A-Za-z0-9_]{3,15}$')
         && request.resource.data.geld == 100
+        && request.resource.data.get('gesamt', 100) == 100
         && request.resource.data.zeit == request.time;
 
-      // Münzen + Fehlerliste ändern: nur eigenes Konto, Name bleibt gleich,
-      // höchstens +250 pro Runde (Jackpot x2) und höchstens eine Änderung pro Sekunde
-      // (erschwert Schummeln über die Browser-Konsole)
+      // Spielstand ändern: nur eigenes Konto, Name bleibt gleich,
+      // höchstens +250 pro Runde (Kontostand und Gesamtsumme),
+      // Gesamtsumme kann nie sinken, höchstens eine Änderung pro Sekunde
       allow update: if request.auth != null
         && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['geld', 'zeit', 'fehler'])
-        && (!('fehler' in request.resource.data)
-            || (request.resource.data.fehler is list && request.resource.data.fehler.size() <= 40))
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['geld', 'zeit', 'fehler', 'gesamt', 'inventar', 'besitz', 'aktiv'])
         && request.resource.data.geld is int
         && request.resource.data.geld >= 0
         && request.resource.data.geld - resource.data.geld <= 250
+        && gesamtNeu() is int
+        && gesamtNeu() >= gesamtVorher()
+        && gesamtNeu() - gesamtVorher() <= 250
+        && (!('fehler' in request.resource.data)
+            || (request.resource.data.fehler is list && request.resource.data.fehler.size() <= 40))
+        && (!('inventar' in request.resource.data) || itemsOk(request.resource.data.inventar))
+        && (!('besitz' in request.resource.data)
+            || (request.resource.data.besitz is list && request.resource.data.besitz.size() <= 20))
+        && (!('aktiv' in request.resource.data)
+            || (request.resource.data.aktiv is map && request.resource.data.aktiv.keys().hasOnly(['design', 'abzeichen'])))
         && request.resource.data.zeit == request.time
         && request.time > resource.data.zeit + duration.value(1, 's');
 

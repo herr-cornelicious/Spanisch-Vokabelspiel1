@@ -45,10 +45,10 @@ window.FB = {
     try {
       const konto = await createUserWithEmailAndPassword(auth, zuEmail(name), passwort);
       await setDoc(doc(db, "spieler", konto.user.uid), {
-        name: name, geld: STARTGELD, zeit: serverTimestamp()
+        name: name, geld: STARTGELD, gesamt: STARTGELD, zeit: serverTimestamp()
       });
     } finally { registrierungLaeuft = false; }
-    window.loginGeaendert({ name, geld: STARTGELD, fehler: [] });
+    window.loginGeaendert({ name, geld: STARTGELD, gesamt: STARTGELD, fehler: [] });
   },
 
   einloggen(name, passwort) {
@@ -63,24 +63,27 @@ window.FB = {
     const snap = await getDoc(doc(db, "spieler", nutzer.uid));
     if (!snap.exists()) return null;
     const d = snap.data();
-    return { name: d.name, geld: d.geld, fehler: d.fehler || [] };
+    return {
+      name: d.name, geld: d.geld,
+      gesamt: typeof d.gesamt === "number" ? d.gesamt : d.geld,
+      fehler: d.fehler || [], inventar: d.inventar || {}, besitz: d.besitz || [], aktiv: d.aktiv || {}
+    };
   },
 
-  // Speichert Kontostand und Fehlerwörter (für Hand + Freispiele)
-  speichere(geld, fehler) {
-    return updateDoc(doc(db, "spieler", auth.currentUser.uid), {
-      geld: geld, fehler: fehler || [], zeit: serverTimestamp()
-    });
+  // Speichert Kontostand, Gesamtsumme, Fehlerwörter, Inventar, Käufe und Auswahl
+  speichere(felder) {
+    return updateDoc(doc(db, "spieler", auth.currentUser.uid), { ...felder, zeit: serverTimestamp() });
   },
 
   // Ruft "anzeigen" bei jeder Änderung der Top 10 auf.
   // Gibt eine Funktion zurück, mit der man das Beobachten stoppt.
   beobachteRangliste(anzeigen) {
-    const q = query(collection(db, "spieler"), orderBy("geld", "desc"), limit(10));
+    const q = query(collection(db, "spieler"), orderBy("gesamt", "desc"), limit(10));
     return onSnapshot(q, snap => {
       anzeigen(snap.docs.map(d => ({
         name: d.data().name,
-        geld: d.data().geld,
+        gesamt: d.data().gesamt,
+        abzeichen: (d.data().aktiv && d.data().aktiv.abzeichen) || "",
         ichSelbst: d.id === auth.currentUser?.uid
       })));
     }, fehler => console.warn("Rangliste:", fehler));
@@ -111,8 +114,8 @@ onAuthStateChanged(auth, async nutzer => {
   if (!daten) {
     // Konto ohne Spielstand (z. B. Registrierung abgebrochen) → neu anlegen
     const name = nutzer.email.split("@")[0];
-    await setDoc(doc(db, "spieler", nutzer.uid), { name, geld: STARTGELD, zeit: serverTimestamp() });
-    daten = { name, geld: STARTGELD, fehler: [] };
+    await setDoc(doc(db, "spieler", nutzer.uid), { name, geld: STARTGELD, gesamt: STARTGELD, zeit: serverTimestamp() });
+    daten = { name, geld: STARTGELD, gesamt: STARTGELD, fehler: [] };
   }
   window.loginGeaendert(daten);
 });
