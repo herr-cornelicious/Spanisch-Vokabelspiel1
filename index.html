@@ -50,6 +50,7 @@
   .konto .geld { font-size: 1.7rem; font-weight: bold; color: #ffcc00; }
 
   /* Themenwahl */
+  .modus { text-align: center; color: #ffcc00; margin-bottom: 8px; font-size: 1rem; }
   select {
     width: 100%; padding: 10px; font-size: 1rem; border-radius: 10px;
     background: #151515; color: #fff; border: 2px solid #444; margin-bottom: 12px;
@@ -117,6 +118,7 @@
       <div class="geld" id="kontoGeld"></div>
     </div>
 
+    <div class="modus">🎰 Modo: <b>Sustantivos</b> (Nomen)</div>
     <select id="themaWahl"></select>
 
     <div class="automat">
@@ -138,7 +140,7 @@
     <button class="rot" id="btnDrehen" onclick="drehen()">🎰 ¡Girar! (−10 $)</button>
     <button id="btnPruefen" onclick="pruefen()" disabled>✔ Comprobar</button>
 
-    <p class="klein">Richtig mit Artikel: +25 $ · Nur Akzent fehlt: +20 $ · Artikel fehlt: +10 $<br>3 von 3 richtig = 💰 JACKPOT +50 $</p>
+    <p class="klein">Richtig mit Artikel: +25 $ · Akzent oder Artikel fehlt: +20 $<br>3 von 3 richtig = 💰 JACKPOT +50 $</p>
     <button class="dark" onclick="abmelden()">Abmelden</button>
   </div>
 
@@ -146,13 +148,14 @@
 
 <script>
 // =====================================================
-// 1) BILDKARTEN – Bild + richtige Vokabel(n)
-//    Bild = Dateiname im Ordner "bilder" ODER ein Emoji.
-//    Mehrere richtige Antworten? Einfach mit | trennen.
+// 1) BILDKARTEN – NUR NOMEN (Sustantivos)
+//    Jede Karte: ["bilder/dateiname.jpg", "el/la palabra"]
+//    Mehrere richtige Antworten? Mit | trennen.
 //    NEUE KARTE: Bild in den Ordner "bilder" hochladen und
-//    hier eine Zeile ["bilder/name.jpg", "la palabra"] ergänzen.
+//    hier im passenden Thema eine Zeile ergänzen.
+//    NEUES THEMA: einfach einen weiteren Block wie "La casa" anlegen.
 // =====================================================
-const KARTEN = {
+const NOMEN = {
   "🏠 La casa": [
     ["bilder/cocina.jpg", "la cocina"],
     ["bilder/bano.jpg",   "el baño|el cuarto de baño"],
@@ -164,31 +167,9 @@ const KARTEN = {
     ["bilder/jardin.jpg", "el jardín"],
     ["bilder/llave.jpg",  "la llave"],
     ["bilder/gato.jpg",   "el gato"]
-  ],
-  "👕 La ropa": [
-    ["👕", "la camiseta"], ["👖", "los pantalones|los vaqueros"],
-    ["👗", "el vestido"], ["👟", "las zapatillas"],
-    ["🧥", "la chaqueta|el abrigo"], ["🧢", "la gorra"],
-    ["🧦", "los calcetines"], ["🧣", "la bufanda"],
-    ["👜", "el bolso"], ["🕶️", "las gafas de sol"]
-  ],
-  "☀️ El tiempo": [
-    ["☀️", "el sol"], ["🌧️", "la lluvia"], ["❄️", "la nieve"],
-    ["💨", "el viento"], ["☁️", "la nube"], ["⛈️", "la tormenta"],
-    ["🌈", "el arcoíris"], ["🌡️", "la temperatura"]
-  ],
-  "🏘️ En el barrio": [
-    ["🥖", "la panadería"], ["💊", "la farmacia"], ["🌳", "el parque"],
-    ["🎬", "el cine"], ["🚉", "la estación"], ["🏦", "el banco"],
-    ["🏥", "el hospital"], ["⛪", "la iglesia"], ["🏫", "el instituto|el colegio"],
-    ["🛒", "el supermercado"]
-  ],
-  "⚽ Las extraescolares": [
-    ["⚽", "jugar al fútbol"], ["🎸", "tocar la guitarra"], ["🏊", "nadar"],
-    ["💃", "bailar"], ["🎨", "pintar|dibujar"], ["📚", "leer"],
-    ["🎤", "cantar"], ["🐴", "montar a caballo"], ["🎭", "hacer teatro"]
   ]
 };
+const KARTEN = NOMEN;
 
 const EINSATZ = 10;      // Kosten pro Dreh
 const GEWINN  = 25;      // pro richtiger Karte
@@ -235,7 +216,7 @@ function anzeige() {
 
 // Themen-Auswahl füllen
 const wahl = document.getElementById("themaWahl");
-wahl.innerHTML = '<option value="alle">🎲 Alle Themen</option>' +
+wahl.innerHTML = (Object.keys(KARTEN).length > 1 ? '<option value="alle">🎲 Alle Themen</option>' : '') +
   Object.keys(KARTEN).map(t => `<option value="${t}">${t}</option>`).join("");
 
 function kartenPool() {
@@ -351,7 +332,7 @@ function pruefen() {
       gewinn += GEWINN - 5; richtige++;
       walze.classList.add("halb"); info.textContent = "Akzent! " + loesungen[0];
     } else if (ergebnis === "artikel") {
-      gewinn += 10;
+      gewinn += 20; richtige++;
       walze.classList.add("halb"); info.textContent = "Artikel! " + loesungen[0];
     } else {
       walze.classList.add("nein"); info.textContent = "✘ " + loesungen[0];
