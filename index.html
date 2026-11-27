@@ -272,6 +272,35 @@
   .lama { position: fixed; left: 0; top: 0; z-index: 990; pointer-events: none; font-size: 4.6rem;
           line-height: 1; filter: drop-shadow(0 6px 6px #0007); }
 
+  /* ============ TANGO (Argentina) ============ */
+  .tango { position: fixed; left: 0; top: 0; z-index: 990; pointer-events: none; font-size: 4.4rem;
+           line-height: 1; white-space: nowrap; filter: drop-shadow(0 6px 8px #0008); }
+  .tango .paar { display: inline-block; letter-spacing: -22px; animation: tangoDreh 1.6s ease-in-out infinite; }
+  @keyframes tangoDreh {
+    0%   { transform: rotateY(0) rotate(0); }
+    25%  { transform: rotateY(0) rotate(-12deg) translateY(10px); }     /* Ausfallschritt */
+    50%  { transform: rotateY(180deg) rotate(0); }                      /* Drehung */
+    75%  { transform: rotateY(360deg) rotate(10deg) translateY(-8px); }
+    100% { transform: rotateY(360deg) rotate(0); }
+  }
+  .note { position: fixed; left: 0; top: 0; z-index: 985; pointer-events: none; font-size: 1.8rem; }
+
+  /* ============ SCHILDKRÖTE (Ecuador) ============ */
+  .kroete { position: fixed; left: 0; bottom: 4vh; z-index: 990; pointer-events: none;
+            animation: kriechen 9s linear forwards; }
+  @keyframes kriechen { from { transform: translateX(100vw); } to { transform: translateX(-260px); } }
+  .kroete .tier { font-size: 4.2rem; display: inline-block; animation: watscheln .7s ease-in-out infinite; }
+  @keyframes watscheln { 50% { transform: translateY(-3px) rotate(3deg); } }
+  .kroete .blase {
+    position: absolute; bottom: 78px; left: -30px; background: #fff; color: #111; white-space: nowrap;
+    border-radius: 14px; padding: 6px 12px; font-weight: 900; font-size: 1.15rem; box-shadow: 0 3px 8px #0007;
+    animation: blaseRein .4s cubic-bezier(.3,1.6,.5,1);
+  }
+  .kroete .blase small { display: block; font-weight: 600; font-size: .75rem; color: #555; }
+  .kroete .blase::after { content: ""; position: absolute; bottom: -10px; left: 50px;
+                          border: 6px solid transparent; border-top: 8px solid #fff; }
+  @keyframes blaseRein { from { transform: scale(0); } }
+
   /* ============ LERN-EFFEKTE ============ */
   .eingaben input.treffer { border-color: #22c55e; box-shadow: 0 0 12px #22c55e; animation: hopsen .35s; }
   @keyframes hopsen { 40% { transform: translateY(-7px); } }
@@ -1062,6 +1091,47 @@ function lamaLauf() {
   setTimeout(() => { l.remove(); p.remove(); }, 3500);
 }
 
+// Tango-Paar tanzt durchs Bild (alle Fehler im Repaso bezahlt)
+function tangoLauf() {
+  const t = document.createElement("div");
+  t.className = "tango"; t.innerHTML = '<span class="paar">💃🕺</span>';
+  document.body.appendChild(t);
+  const y = innerHeight * 0.55, breite = 190;
+  t.animate([
+    { transform: `translate(${-breite - 20}px, ${y}px)` },
+    { transform: `translate(${innerWidth * 0.3}px, ${y - 30}px)`, offset: .3 },
+    { transform: `translate(${innerWidth * 0.45}px, ${y + 20}px)`, offset: .5 },   // kurzer Halt in der Mitte
+    { transform: `translate(${innerWidth * 0.55}px, ${y - 20}px)`, offset: .7 },
+    { transform: `translate(${innerWidth + 20}px, ${y}px)` }
+  ], { duration: 4500, easing: "ease-in-out", fill: "forwards" });
+  // Bandoneon-Noten steigen auf
+  const noten = setInterval(() => {
+    const r = t.getBoundingClientRect();
+    const n = document.createElement("div");
+    n.className = "note"; n.textContent = ["🎵", "🎶", "🌹"][Math.floor(Math.random() * 3)];
+    document.body.appendChild(n);
+    const x0 = r.left + Math.random() * r.width, start = performance.now();
+    requestAnimationFrame(function steig(z) {
+      const p = (z - start) / 1600;
+      n.style.transform = `translate(${x0 + Math.sin(p * 6) * 15}px, ${r.top - p * 140}px)`;
+      n.style.opacity = 1 - p;
+      if (p < 1) requestAnimationFrame(steig); else n.remove();
+    });
+  }, 220);
+  bonusSchild("¡Genial, che!", "🇦🇷 Argentina · ¡Todos tus errores pagados!");
+  setTimeout(() => { clearInterval(noten); t.remove(); }, 4700);
+}
+
+// Galápagos-Schildkröte kriecht durchs Bild (Zeit abgelaufen)
+function schildkroete() {
+  document.querySelector(".kroete")?.remove();
+  const k = document.createElement("div");
+  k.className = "kroete";
+  k.innerHTML = '<div class="blase">¡Más rápido! 😄<small>🇪🇨 Ecuador · Islas Galápagos</small></div><span class="tier">🐢</span>';
+  document.body.appendChild(k);
+  setTimeout(() => k.remove(), 9200);
+}
+
 // =====================================================
 // LERN-EFFEKTE
 // =====================================================
@@ -1213,6 +1283,7 @@ function pruefen() {
     lauflichterJagen();
   }
   if (jackpot) { jackpotSirene(); konfetti(); }
+  if (dauer >= ZEIT) setTimeout(schildkroete, 400);   // 🇪🇨 Zeit abgelaufen
   if (!freispiele) { if (jackpot) serieWeiter(); else serieVorbei(); }
 
   const vorher = spieler.geld;
@@ -1232,7 +1303,7 @@ function pruefen() {
     drehKnopfText();
     if (!offeneFehler().length) {            // alle Fehler bezahlt!
       setTimeout(() => {
-        muenzenRegen(30); bonusSchild("¡PAGADO!", "Alle Fehler erledigt");
+        muenzenRegen(30); tangoLauf();       // 🇦🇷 Tango
         freispieleBeenden();
         document.getElementById("meldung").textContent = "🃏 Deine Hand ist leer – ¡enhorabuena!";
       }, 1300);
