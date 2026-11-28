@@ -636,6 +636,18 @@
 //    NEUES THEMA: einfach einen weiteren Block wie "UNIDAD 2" anlegen.
 // =====================================================
 const NOMEN = {
+  "🏘️ Curso 9 – UNIDAD 1 – En el barrio": [
+    ["bilder/b_parque.jpg",        "el parque"],
+    ["bilder/b_centro.jpg",        "el centro"],
+    ["bilder/b_cafe.jpg",          "el café|la cafetería"],
+    ["bilder/b_mercado.jpg",       "el mercado"],
+    ["bilder/b_heladeria.jpg",     "la heladería"],
+    ["bilder/b_tienda_ropa.jpg",   "la tienda de ropa"],
+    ["bilder/b_tienda_comics.jpg", "la tienda de cómics|la tienda de comics"],
+    ["bilder/b_quiosco.jpg",       "el quiosco|el kiosco"],
+    ["bilder/b_biblioteca.jpg",    "la biblioteca"],
+    ["bilder/b_instituto.jpg",     "el instituto"]
+  ],
   "🏠 Curso 9 – UNIDAD 2 – En casa": [
     ["bilder/cocina.jpg", "la cocina"],
     ["bilder/bano.jpg",   "el baño|el cuarto de baño"],
@@ -1880,10 +1892,9 @@ function ohneArtikel(t) { return t.replace(/^(el|la|los|las|un|una|unos|unas) /,
 // Ergebnis: "ok", "akzent", "artikel" oder "falsch"
 function bewerte(eingabe, loesungen) {
   const e = sauber(eingabe);
+  if (loesungen.some(l => sauber(l) === e)) return "ok";            // erst alle exakt prüfen
   for (const l of loesungen) {
-    const r = sauber(l);
-    if (e === r) return "ok";
-    if (ohneAkzente(e) === ohneAkzente(r)) return "akzent";
+    if (ohneAkzente(e) === ohneAkzente(sauber(l))) return "akzent";
   }
   for (const l of loesungen) {
     const r = sauber(l);
