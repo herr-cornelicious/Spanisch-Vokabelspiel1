@@ -561,7 +561,7 @@
         <div class="sockel"></div><div class="stange"></div><div class="kugel"></div>
       </div>
       <div class="titel" id="automatTitel">★ TRAGAPERRAS ★</div>
-      <div class="timer"><div class="timerbalken" id="timerBalken"></div><span class="timertext" id="timerText">⏱ 20 s</span></div>
+      <div class="timer"><div class="timerbalken" id="timerBalken"></div><span class="timertext" id="timerText">⏱ 25 s</span></div>
       <div class="walzen">
         <div class="walze" id="walze0"><span class="symbol">❓</span></div>
         <div class="walze" id="walze1"><span class="symbol">❓</span></div>
@@ -581,7 +581,7 @@
     <button id="btnPruefen" onclick="pruefen()" disabled>✔ Comprobar</button>
 
     <button class="dark" id="btnGratisEnde" onclick="freispieleBeenden()" style="display:none">⏹ Freispiele beenden</button>
-    <p class="klein" id="regeln">Richtig mit Artikel: +25 $ · Akzent oder Artikel fehlt: +20 $<br>3 von 3 richtig = 💰 JACKPOT +50 $<br>⏱ 20 Sekunden Zeit · unter 15 s: Gewinn x1,5 · unter 10 s: Gewinn x2</p>
+    <p class="klein" id="regeln">Richtig mit Artikel: +25 $ · Akzent oder Artikel fehlt: +20 $<br>3 von 3 richtig = 💰 JACKPOT +50 $<br>⏱ 25 Sekunden Zeit · unter 20 s: Gewinn x1,5 · unter 10 s: Gewinn x2</p>
     <div class="knoepfe">
       <button class="dark" onclick="zeige('screenRangliste')">🏆 Rangliste</button>
       <button class="dark" onclick="zeige('screenShop')">🛒 Tienda</button>
@@ -703,10 +703,10 @@ const KARTEN = NOMEN;
 const EINSATZ = 10;      // Kosten pro Dreh
 const GEWINN  = 25;      // pro richtiger Karte
 const JACKPOT = 50;      // Bonus bei 3 von 3
-const ZEIT    = 20;      // Sekunden pro Runde
+const ZEIT    = 25;      // Sekunden pro Runde
 const GRATIS_GEWINN = 30;     // pro richtiger Antwort in den Freispielen
 const RUNDEN_BIS_ANGEBOT = 7;  // nach so vielen Runden werden Freispiele angeboten
-const BONUS_SCHNELL = 15, BONUS_SEHR_SCHNELL = 10;   // Grenzen für x1,5 und x2
+const BONUS_SCHNELL = 20, BONUS_SEHR_SCHNELL = 10;   // Grenzen für x1,5 und x2
 // Achtung: Wenn du Gewinne erhöhst, auch in firestore.rules
 // die Obergrenze (250) anpassen!
 
