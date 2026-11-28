@@ -221,6 +221,88 @@
     background: repeating-linear-gradient(45deg, #c1121f 0 10px, #fdf0d5 10px 14px, #003049 14px 24px, #fdf0d5 24px 28px);
     box-shadow: 0 0 25px #c1121f66, inset 0 0 0 5px #fdf0d5; }
 
+  /* ============ PREMIUM-SKINS ============ */
+  .deko { position: absolute; inset: 0; pointer-events: none; z-index: 0; border-radius: 22px; overflow: hidden; }
+  .deko span { position: absolute; line-height: 1; }
+  .automat[class*="d-"]:not(.gratis) .walzen, .automat[class*="d-"]:not(.gratis) .eingaben,
+  .automat[class*="d-"]:not(.gratis) .timer { position: relative; z-index: 1; }
+
+  /* Mallorca: Strand */
+  .automat.d-mallorca:not(.gratis) {
+    background: linear-gradient(#7dd3fc 0%, #bae6fd 28%, #22d3ee 55%, #0891b2 82%, #fde68a 82%, #f5d48a 100%);
+    box-shadow: 0 0 25px #22d3ee88, inset 0 0 0 5px #fff; transition: background .4s; }
+  .automat.d-mallorca:not(.gratis) .titel { color: #0c4a6e; text-shadow: 0 1px 0 #fff; }
+  /* Party-Modus */
+  .automat.d-mallorca.party:not(.gratis) {
+    background: radial-gradient(circle at 50% 0%, #3b0764, #0b0014 70%);
+    box-shadow: 0 0 40px #ff2bd6, 0 0 80px #00e5ff88, inset 0 0 0 5px #ff2bd6; }
+  .automat.d-mallorca.party:not(.gratis) .titel { color: #fff; text-shadow: 0 0 10px #ff2bd6, 0 0 20px #00e5ff; }
+  .partyNacht { position: fixed; inset: 0; z-index: 970; pointer-events: none; background: #05000d; opacity: 0;
+                animation: partyNacht 4.2s ease-in-out forwards; }
+  @keyframes partyNacht { 10%, 85% { opacity: .55; } 100% { opacity: 0; } }
+  .scheinwerfer { position: fixed; top: -10vh; width: 30vw; height: 130vh; z-index: 975; pointer-events: none;
+                  transform-origin: 50% 0; mix-blend-mode: screen; opacity: .55;
+                  background: linear-gradient(var(--farbe), transparent 85%);
+                  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+                  animation: schwenken 1.4s ease-in-out infinite alternate; }
+  @keyframes schwenken { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+  .discokugel { position: fixed; left: 50%; top: 0; z-index: 990; pointer-events: none; font-size: 5rem;
+                transform: translate(-50%, -120%); animation: kugelRunter 4.2s ease-in-out forwards; }
+  .discokugel::before { content: ""; position: absolute; left: 50%; bottom: 95%; width: 2px; height: 40vh; background: #aaa; }
+  @keyframes kugelRunter {
+    0% { transform: translate(-50%, -120%) rotate(0); } 20%, 80% { transform: translate(-50%, 6vh) rotate(180deg); }
+    100% { transform: translate(-50%, -120%) rotate(360deg); } }
+  .lichtpunkt { position: fixed; left: 0; top: 0; width: 8px; height: 8px; border-radius: 50%; z-index: 980;
+                pointer-events: none; box-shadow: 0 0 8px currentColor; background: currentColor; }
+  .strobo { position: fixed; inset: 0; z-index: 985; pointer-events: none; background: #fff; opacity: 0;
+            animation: strobo .4s 3; }
+  @keyframes strobo { 0%, 100% { opacity: 0; } 15% { opacity: .3; } 40% { opacity: 0; } }
+
+  /* Jamón: Karo-Tischtuch, Schinken, Holzschild */
+  .automat.d-jamon:not(.gratis) {
+    background: repeating-conic-gradient(#c0392b 0 25%, #fdf6ec 0 50%) 0 0 / 36px 36px;
+    box-shadow: 0 0 25px #c0392b66, inset 0 0 0 5px #6b3e1d; }
+  .automat.d-jamon:not(.gratis) .titel {
+    background: linear-gradient(#a0672f, #6b3e1d); color: #fdf0d5; border-radius: 8px; padding: 2px 0;
+    box-shadow: 0 3px 0 #3e220f; text-shadow: 0 1px 2px #000; position: relative; z-index: 1; }
+
+  /* La Furia Roja: Rot mit gelbem Streifen */
+  .automat.d-furia:not(.gratis) {
+    background: linear-gradient(160deg, #c60b1e 0 42%, #ffc400 42% 50%, #c60b1e 50% 100%);
+    box-shadow: 0 0 25px #c60b1e88, inset 0 0 0 5px #ffc400; }
+  .automat.d-furia:not(.gratis) .titel { color: #ffc400; text-shadow: 0 2px 0 #6b0000; }
+
+  /* La Albiceleste: Hellblau-weiße Streifen */
+  .automat.d-albiceleste:not(.gratis) {
+    background: repeating-linear-gradient(90deg, #75aadb 0 38px, #fff 38px 76px);
+    box-shadow: 0 0 25px #75aadb88, inset 0 0 0 5px #f6b40e; }
+  .automat.d-albiceleste:not(.gratis) .titel { color: #f6b40e; text-shadow: 0 2px 2px #00335f, 0 0 6px #00335f; }
+  .pokal { position: fixed; left: 50%; top: 50%; z-index: 995; pointer-events: none; font-size: 7rem;
+           filter: drop-shadow(0 0 25px #ffd700); animation: pokal 2.6s ease-out forwards; }
+  @keyframes pokal {
+    0% { transform: translate(-50%, 60vh) scale(.4) rotate(-20deg); opacity: 0; }
+    30% { transform: translate(-50%, -50%) scale(1.3) rotate(8deg); opacity: 1; }
+    45% { transform: translate(-50%, -50%) scale(1) rotate(0); }
+    80% { transform: translate(-50%, -60%) scale(1.05); opacity: 1; }
+    100% { transform: translate(-50%, -80%) scale(.8); opacity: 0; } }
+
+  /* Millonario: Gold, Diamanten, Glanz */
+  .automat.d-millonario:not(.gratis) {
+    background: linear-gradient(135deg, #8a6a00, #ffe27a 25%, #b8860b 45%, #fff2b3 60%, #a87900 80%, #ffd700);
+    box-shadow: 0 0 30px #ffd700, 0 0 60px #fff6, inset 0 0 0 5px #fff8d6; }
+  .automat.d-millonario:not(.gratis) .titel { color: #4a3500; text-shadow: 0 1px 0 #fff8; letter-spacing: 3px; }
+  .automat.d-millonario:not(.gratis)::after {
+    content: ""; position: absolute; inset: 0; border-radius: 22px; pointer-events: none; z-index: 2;
+    background: linear-gradient(110deg, transparent 35%, #ffffff66 50%, transparent 65%);
+    background-size: 300% 100%; animation: glanz 3.5s linear infinite; }
+  @keyframes glanz { from { background-position: 150% 0; } to { background-position: -150% 0; } }
+  .automat.d-millonario:not(.gratis) .deko span { animation: funkeln 1.2s ease-in-out infinite alternate; }
+  @keyframes funkeln { from { transform: scale(.7) rotate(-10deg); opacity: .6; } to { transform: scale(1.15) rotate(10deg); opacity: 1; } }
+  .nilpferd { position: fixed; left: 0; bottom: 3vh; z-index: 990; pointer-events: none; font-size: 3rem; }
+  .nilpferd span { display: inline-block; animation: trotten .35s ease-in-out infinite alternate; }
+  @keyframes trotten { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-12px) rotate(4deg); } }
+  .fliegendesEmoji { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; font-size: 30px; line-height: 1; }
+
   /* ============ TON-KNOPF ============ */
   .tonKnopf {
     position: fixed; top: 10px; right: 10px; z-index: 1002; width: 50px; height: 50px; padding: 0;
@@ -1043,6 +1125,19 @@ const SOUND = {
     }
   },
   boing:   (start = 0) => ton(200, 0.32, { vol: 0.14, start, bis: 700 }),
+  bling:   () => [1568, 2093, 2637, 3136].forEach((f, i) => ton(f, 0.25, { vol: 0.06, start: i * 0.07 })),
+  plopp:   () => ton(320, 0.12, { vol: 0.12, bis: 140 }),
+  party:   () => {                                   // 4 Sekunden Club-Beat (128 bpm)
+    if (!tonAn) return;
+    if (typeof musikLeiser === "function") { musikLeiser(true); setTimeout(() => musikLeiser(false), 4200); }
+    const s = 60 / 128;
+    for (let k = 0; k < 8; k++) {
+      ton(150, 0.25, { vol: 0.35, start: k * s, bis: 45 });                        // Bassdrum
+      rauschen(0.05, { vol: 0.12, filter: 8000, start: k * s + s / 2, q: 0.7 });  // Hi-Hat
+      if (k % 2) rauschen(0.12, { vol: 0.15, filter: 1800, start: k * s });        // Clap
+      ton([55, 55, 65.4, 49][Math.floor(k / 2) % 4], s * 0.45, { typ: "sawtooth", vol: 0.06, start: k * s + s / 2 }); // Bass
+    }
+  },
   tango:   () => {                                   // kleines Habanera-Motiv in d-Moll
     const N = { D3: 147, A2: 110, A4: 440, D5: 587, E5: 659, F5: 698, Cs5: 554, G5: 784 };
     const melodie = [["D5", 0, .3], ["A4", .375, .12], ["F5", .5, .25], ["E5", .75, .25],
@@ -1229,8 +1324,7 @@ function jackpotSirene() {
 }
 
 // Konfetti
-function konfetti(anzahl = 90) {
-  const farben = ["#ff3b3b", "#ffcc00", "#22c55e", "#3b82f6", "#ff66cc", "#ffffff"];
+function konfetti(anzahl = 90, farben = ["#ff3b3b", "#ffcc00", "#22c55e", "#3b82f6", "#ff66cc", "#ffffff"]) {
   for (let i = 0; i < anzahl; i++) {
     const k = document.createElement("div");
     k.className = "konfetti"; k.style.background = farben[i % farben.length];
@@ -1501,7 +1595,17 @@ const SHOP = {
     { id: "neon",      name: "Neón",      preis: 300, vorschau: "linear-gradient(#25003f, #4a0080)" },
     { id: "barcelona", name: "Barcelona", preis: 500, vorschau: "repeating-conic-gradient(from 20deg, #f4a259 0 25%, #5b8e7d 0 50%, #f4e285 0 75%, #3d7ab8 0) 0 0 / 20px 20px" },
     { id: "mexico",    name: "México",    preis: 500, vorschau: "repeating-linear-gradient(90deg, #ff006e 0 16px, #fb5607 16px 32px, #ffbe0b 32px 48px, #3a86ff 48px 64px, #8338ec 64px 80px)" },
-    { id: "andes",     name: "Andes",     preis: 500, vorschau: "repeating-linear-gradient(45deg, #c1121f 0 6px, #fdf0d5 6px 8px, #003049 8px 14px, #fdf0d5 14px 16px)" }
+    { id: "andes",     name: "Andes",     preis: 500, vorschau: "repeating-linear-gradient(45deg, #c1121f 0 6px, #fdf0d5 6px 8px, #003049 8px 14px, #fdf0d5 14px 16px)" },
+    { id: "mallorca",  name: "🏝️ Mallorca", preis: 1000, text: "Bei Gewinn: Party-Modus mit Discokugel 🪩",
+      vorschau: "linear-gradient(#7dd3fc, #22d3ee 50%, #0891b2 75%, #fde68a 75%)" },
+    { id: "jamon",     name: "🍖 Jamón",   preis: 1000, text: "Bei Gewinn fliegen Tapas 🍤🫒🧀",
+      vorschau: "repeating-conic-gradient(#c0392b 0 25%, #fdf6ec 0 50%) 0 0 / 18px 18px" },
+    { id: "furia",     name: "🇪🇸 La Furia Roja", preis: 2000, text: "Bei Gewinn fliegen Fußbälle ⚽",
+      vorschau: "linear-gradient(160deg, #c60b1e 0 42%, #ffc400 42% 52%, #c60b1e 52%)" },
+    { id: "albiceleste", name: "🇦🇷 La Albiceleste", preis: 2000, text: "Beim Jackpot: der Pokal 🏆",
+      vorschau: "repeating-linear-gradient(90deg, #75aadb 0 18px, #fff 18px 36px)" },
+    { id: "millonario", name: "💎 Millonario", preis: 5000, text: "Bling-Bling – und kleine Nilpferde 🦛",
+      vorschau: "linear-gradient(135deg, #8a6a00, #ffe27a 25%, #b8860b 45%, #fff2b3 60%, #a87900 80%, #ffd700)" }
   ],
   abzeichen: [
     { id: "lama",   icon: "🦙", name: "Llama",   preis: 100 },
@@ -1540,6 +1644,7 @@ function designAnwenden() {
   const a = document.querySelector(".automat");
   SHOP.designs.forEach(d => a.classList.remove("d-" + d.id));
   if (spieler.aktiv.design && spieler.aktiv.design !== "clasico") a.classList.add("d-" + spieler.aktiv.design);
+  dekoSetzen();
 }
 
 function shopZeigen() {
@@ -1556,7 +1661,7 @@ function shopZeigen() {
     const aktiv = (spieler.aktiv.design || "clasico") === w.id;
     const text = aktiv ? "✔ Aktiv" : besitzt ? "Benutzen" : "Kaufen · " + geldText(w.preis);
     return `<div class="ware${aktiv ? " aktiv" : ""}"><div class="vorschau" style="background:${w.vorschau}"></div>
-      <div class="wname">${w.name}</div>
+      <div class="wname">${w.name}</div>${w.text ? `<div class="wtext">${w.text}</div>` : ""}
       ${knopf(text, `kaufeOderNutze('design','${w.id}')`, aktiv || (!besitzt && spieler.geld < w.preis))}</div>`;
   }).join("");
   document.getElementById("shopAbzeichen").innerHTML = SHOP.abzeichen.map(w => {
@@ -1617,6 +1722,122 @@ function escudoRettet() {
   setTimeout(() => bonusSchild("🛡️ ¡Escudo!", "Deine Serie bleibt erhalten"), 700);
   itemleisteZeigen();
   return true;
+}
+
+// =====================================================
+// PREMIUM-SKINS: Deko + eigene Gewinn-Effekte
+// =====================================================
+const DEKO = {
+  mallorca:    [["🌴", 3, 86, 1.6], ["⛵", 28, 88, 1.3], ["🐚", 62, 91, 1.1], ["🌴", 90, 86, 1.6], ["☀️", 84, 3, 1.8]],
+  jamon:       [["🍖", 4, 86, 1.7], ["🍖", 24, 88, 1.5], ["🫒", 47, 90, 1.3], ["🍖", 68, 88, 1.5], ["🍖", 88, 86, 1.7]],
+  furia:       [["⚽", 3, 88, 1.6], ["⚽", 88, 88, 1.6]],
+  albiceleste: [["🌞", 3, 3, 1.8], ["🏆", 86, 84, 2.2], ["⚽", 3, 88, 1.6]],
+  millonario:  [["💎", 3, 5, 1.6], ["💎", 88, 5, 1.6], ["💍", 3, 85, 1.6], ["💰", 87, 84, 1.8], ["💎", 46, 93, 1.2]]
+};
+function dekoSetzen() {
+  const a = document.querySelector(".automat");
+  a.querySelector(".deko")?.remove();
+  const d = DEKO[spieler.aktiv.design];
+  if (!d) return;
+  a.insertAdjacentHTML("afterbegin", '<div class="deko">' + d.map(([e, x, y, g], i) =>
+    `<span style="left:${x}%;top:${y}%;font-size:${g}rem;animation-delay:${-i * 0.3}s">${e}</span>`).join("") + "</div>");
+}
+
+// Emojis fliegen aus dem Automaten (wie der Münzregen)
+function emojiRegen(liste, anzahl, groesse = 30) {
+  const box = document.querySelector(".automat").getBoundingClientRect();
+  for (let i = 0; i < anzahl; i++) {
+    setTimeout(() => {
+      const m = document.createElement("div");
+      m.className = "fliegendesEmoji"; m.style.fontSize = groesse + "px";
+      m.textContent = liste[Math.floor(Math.random() * liste.length)];
+      document.body.appendChild(m);
+      let x = box.left + box.width / 2 + (Math.random() - .5) * 80, y = box.top + box.height / 2;
+      let vx = (Math.random() - .5) * 15, vy = -(11 + Math.random() * 12), dreh = 0;
+      const vd = (Math.random() - .5) * 16;
+      requestAnimationFrame(function flug() {
+        vy += 0.55; x += vx; y += vy; dreh += vd;
+        m.style.transform = `translate(${x - groesse / 2}px, ${y - groesse / 2}px) rotate(${dreh}deg)`;
+        if (y < innerHeight + 60) requestAnimationFrame(flug); else m.remove();
+      });
+    }, i * 40);
+  }
+}
+
+// --- Mallorca: Party-Modus ---
+function partyModus(jackpot) {
+  const a = document.querySelector(".automat");
+  a.classList.add("party");
+  const teile = [];
+  const neu = (cls, html = "") => { const e = document.createElement("div"); e.className = cls; e.innerHTML = html; document.body.appendChild(e); teile.push(e); return e; };
+  neu("partyNacht");
+  neu("discokugel", "🪩");
+  ["#ff2bd6", "#00e5ff", "#a3ff12", "#ffcc00"].forEach((f, i) => {
+    const s = neu("scheinwerfer");
+    s.style.setProperty("--farbe", f);
+    s.style.left = (i * 25 - 2) + "vw";
+    s.style.animationDelay = (-i * 0.35) + "s";
+  });
+  // Lichtpunkte der Discokugel
+  const farben = ["#ff2bd6", "#00e5ff", "#a3ff12", "#ffffff", "#ffcc00"];
+  for (let k = 0; k < 40; k++) {
+    const p = neu("lichtpunkt");
+    p.style.color = farben[k % farben.length];
+    const x0 = Math.random() * innerWidth, y0 = Math.random() * innerHeight, w = Math.random() * 6.3;
+    const start = performance.now();
+    requestAnimationFrame(function wandern(t) {
+      if (!p.isConnected) return;
+      const z = (t - start) / 1000;
+      p.style.transform = `translate(${(x0 + z * 140 * Math.cos(w)) % innerWidth}px, ${y0 + Math.sin(z * 2 + w) * 30}px)`;
+      p.style.opacity = 0.5 + 0.5 * Math.sin(z * 9 + k);
+      requestAnimationFrame(wandern);
+    });
+  }
+  lauflichterJagen(4200);
+  SOUND.party();
+  if (jackpot) {
+    setTimeout(() => neu("strobo"), 600);             // kurz und gedämpft
+    konfetti(90, ["#ff2bd6", "#00e5ff", "#a3ff12", "#ffff00", "#ff6a00"]);
+  }
+  setTimeout(() => { a.classList.remove("party"); teile.forEach(e => e.remove()); }, 4300);
+}
+
+// --- Albiceleste: Pokal ---
+function pokalZeigen() {
+  const p = document.createElement("div");
+  p.className = "pokal"; p.textContent = "🏆";
+  document.body.appendChild(p);
+  konfetti(60, ["#75aadb", "#ffffff", "#f6b40e"]);
+  SOUND.fanfare();
+  setTimeout(() => p.remove(), 2700);
+}
+
+// --- Millonario: kleine Nilpferde traben durchs Bild ---
+function nilpferde(anzahl = 4) {
+  for (let i = 0; i < anzahl; i++) {
+    setTimeout(() => {
+      const n = document.createElement("div");
+      n.className = "nilpferd";
+      n.innerHTML = `<span style="animation-delay:${-i * 0.12}s">🦛</span>`;
+      n.style.fontSize = (2.2 + Math.random() * 1.2) + "rem";
+      document.body.appendChild(n);
+      n.animate([{ transform: `translateX(${innerWidth + 20}px)` }, { transform: "translateX(-90px)" }],
+                { duration: 3600 + Math.random() * 1200, easing: "linear", fill: "forwards" })
+       .onfinish = () => n.remove();
+      SOUND.plopp();
+    }, i * 380);
+  }
+}
+
+// Wird bei jedem Gewinn aufgerufen
+function designGewinn(jackpot) {
+  switch (spieler.aktiv && spieler.aktiv.design) {
+    case "mallorca":    partyModus(jackpot); break;
+    case "jamon":       emojiRegen(["🍤", "🫒", "🧀", "🥖", "🍳", "🦑", "🥔", "🍖", "🌶️"], jackpot ? 30 : 14, 34); break;
+    case "furia":       emojiRegen(["⚽"], jackpot ? 16 : 8, 34); break;
+    case "albiceleste": emojiRegen(["⚽"], 6, 30); if (jackpot) pokalZeigen(); break;
+    case "millonario":  emojiRegen(["💎", "💍", "💰", "🪙", "💎"], jackpot ? 35 : 15, 32); SOUND.bling(); nilpferde(jackpot ? 6 : 3); break;
+  }
 }
 
 // =====================================================
@@ -1742,6 +1963,7 @@ function pruefen() {
       muenzenRegen(12);
     }
     lauflichterJagen();
+    if (!freispiele) designGewinn(jackpot);
   }
   if (jackpot) { jackpotSirene(); konfetti(); }
   else if (richtige > 0) SOUND.richtig();
