@@ -49,7 +49,9 @@ service cloud.firestore {
         && (!('besitz' in request.resource.data)
             || (request.resource.data.besitz is list && request.resource.data.besitz.size() <= 20))
         && (!('aktiv' in request.resource.data)
-            || (request.resource.data.aktiv is map && request.resource.data.aktiv.keys().hasOnly(['design', 'abzeichen'])))
+            || (request.resource.data.aktiv is map && request.resource.data.aktiv.keys().hasOnly(['design', 'abzeichen'])
+                && request.resource.data.aktiv.get('design', '') is string && request.resource.data.aktiv.get('design', '').size() <= 20
+                && request.resource.data.aktiv.get('abzeichen', '') is string && request.resource.data.aktiv.get('abzeichen', '').size() <= 8))
         && request.resource.data.zeit == request.time
         && request.time > resource.data.zeit + duration.value(1, 's');
 

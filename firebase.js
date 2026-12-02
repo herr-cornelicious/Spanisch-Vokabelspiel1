@@ -77,7 +77,7 @@ window.FB = {
 
   // Ruft "anzeigen" bei jeder Änderung der Top 10 auf.
   // Gibt eine Funktion zurück, mit der man das Beobachten stoppt.
-  beobachteRangliste(anzeigen) {
+  beobachteRangliste(anzeigen, beiFehler) {
     const q = query(collection(db, "spieler"), orderBy("gesamt", "desc"), limit(10));
     return onSnapshot(q, snap => {
       anzeigen(snap.docs.map(d => ({
@@ -86,7 +86,7 @@ window.FB = {
         abzeichen: (d.data().aktiv && d.data().aktiv.abzeichen) || "",
         ichSelbst: d.id === auth.currentUser?.uid
       })));
-    }, fehler => console.warn("Rangliste:", fehler));
+    }, fehler => { console.warn("Rangliste:", fehler); if (beiFehler) beiFehler(fehler); });
   },
 
   fehlerText(e) {

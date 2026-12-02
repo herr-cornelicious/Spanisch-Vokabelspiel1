@@ -802,16 +802,39 @@ function anzeige() {
 let ranglisteStopp = null;
 function ranglisteStarten() {
   if (ranglisteStopp) return;
+  const liste = document.getElementById("ranglisteListe");
+  liste.innerHTML = "<li>Cargando...</li>";
+  let geladen = false;
+  // Falls nach 10 Sekunden nichts kommt: Hinweis statt endlosem "Cargando"
+  const warte = setTimeout(() => {
+    if (!geladen) liste.innerHTML = '<li>⚠️ Die Rangliste lädt nicht. Prüfe die Internetverbindung.</li>' + NEU_LADEN;
+  }, 10000);
   ranglisteStopp = FB.beobachteRangliste(eintraege => {
+    geladen = true; clearTimeout(warte);
     const medaillen = ["🥇", "🥈", "🥉"];
-    document.getElementById("ranglisteListe").innerHTML = eintraege.map((e, i) => `
+    const sicher = t => String(t == null ? "" : t).replace(/[<>&"]/g, "").slice(0, 20);
+    let zeilen = "", i = 0;
+    eintraege.forEach(e => {
+      try {                                   // ein kaputter Eintrag darf die Liste nicht lahmlegen
+        const betrag = Number(e.gesamt);
+        if (!e.name || !isFinite(betrag)) return;
+        zeilen += `
       <li class="${e.ichSelbst ? "ich" : ""}">
         <span class="platz">${medaillen[i] || (i + 1) + "."}</span>
-        <span class="spielername">${e.name.replace(/[<>&]/g, "")} ${e.abzeichen ? e.abzeichen.replace(/[<>&"]/g, "") : ""}</span>
-        <span class="punkte">${geldText(e.gesamt)}</span>
-      </li>`).join("") || "<li>Noch niemand da – spiel los!</li>";
+        <span class="spielername">${sicher(e.name)} ${typeof e.abzeichen === "string" ? sicher(e.abzeichen).slice(0, 4) : ""}</span>
+        <span class="punkte">${geldText(Math.round(betrag))}</span>
+      </li>`;
+        i++;
+      } catch (f) { console.warn("Eintrag übersprungen:", f); }
+    });
+    liste.innerHTML = zeilen || "<li>Noch niemand da – spiel los!</li>";
+  }, fehler => {
+    geladen = true; clearTimeout(warte);
+    ranglisteStopp = null;                    // beim nächsten Öffnen neu versuchen
+    liste.innerHTML = `<li>⚠️ Die Rangliste konnte nicht geladen werden.<br><small>Fehler: ${String(fehler && (fehler.code || fehler.message) || fehler).replace(/[<>&]/g, "")}</small></li>` + NEU_LADEN;
   });
 }
+const NEU_LADEN = '<li style="justify-content:center"><button class="dark" style="margin:0" onclick="ranglisteStopp && ranglisteStopp(); ranglisteStopp = null; ranglisteStarten()">🔄 Nochmal versuchen</button></li>';
 
 // =====================================================
 // 5) THEMEN + BILDER
@@ -2047,6 +2070,6 @@ setTimeout(() => {
 </script>
 
 <!-- Firebase-Verbindung (Login, Speichern, Rangliste) -->
-<script type="module" src="firebase.js?v=5"></script>
+<script type="module" src="firebase.js?v=6"></script>
 </body>
 </html>
