@@ -551,7 +551,7 @@
       <div class="geld" id="kontoGeld"></div>
     </div>
 
-    <div class="modus">🎰 Modo: <b>Sustantivos</b> (Nomen)</div>
+    <div class="modus" id="modusText">🎰 Modo: <b>Sustantivos</b> (Nomen)</div>
     <select id="themaWahl"></select>
 
     <div class="automat">
@@ -581,7 +581,7 @@
     <button id="btnPruefen" onclick="pruefen()" disabled>✔ Comprobar</button>
 
     <button class="dark" id="btnGratisEnde" onclick="freispieleBeenden()" style="display:none">⏹ Freispiele beenden</button>
-    <p class="klein" id="regeln">Richtig mit Artikel: +25 $ · Akzent oder Artikel fehlt: +20 $<br>3 von 3 richtig = 💰 JACKPOT +50 $<br>⏱ 25 Sekunden Zeit · unter 20 s: Gewinn x1,5 · unter 10 s: Gewinn x2</p>
+    <p class="klein" id="regeln">Richtig mit Artikel: +25 $ · Akzent, Artikel oder „de“ fehlt: +20 $<br>3 von 3 richtig = 💰 JACKPOT +50 $<br>⏱ 25 Sekunden Zeit · unter 20 s: Gewinn x1,5 · unter 10 s: Gewinn x2</p>
     <div class="knoepfe">
       <button class="dark" onclick="zeige('screenRangliste')">🏆 Rangliste</button>
       <button class="dark" onclick="zeige('screenShop')">🛒 Tienda</button>
@@ -688,6 +688,20 @@ const NOMEN = {
     ["bilder/zumo.jpg",       "el zumo"],
     ["bilder/agua.jpg",       "el agua"],
     ["bilder/helado.jpg",     "el helado"]
+  ],
+  "📦 Curso 9 – UNIDAD 2 – Las preposiciones": [
+    ["bilder/p_izquierda.jpg", "a la izquierda|a la izquierda de"],
+    ["bilder/p_debajo.jpg",    "debajo de"],
+    ["bilder/p_encima.jpg",    "encima de"],
+    ["bilder/p_derecha.jpg",   "a la derecha|a la derecha de"],
+    ["bilder/p_lejos.jpg",     "lejos|lejos de"],
+    ["bilder/p_detras.jpg",    "detrás de"],
+    ["bilder/p_entre.jpg",     "entre"],
+    ["bilder/p_dentro.jpg",    "dentro de"],
+    ["bilder/p_al_lado.jpg",   "al lado de"],
+    ["bilder/p_fuera.jpg",     "fuera de"],
+    ["bilder/p_delante.jpg",   "delante de"],
+    ["bilder/p_cerca.jpg",     "cerca|cerca de"]
   ],
   "⚽ Curso 10 – UNIDAD 2 – Las actividades extraescolares": [
     ["bilder/ex_tenis.jpg",     "el tenis"],
@@ -842,6 +856,16 @@ const NEU_LADEN = '<li style="justify-content:center"><button class="dark" style
 const wahl = document.getElementById("themaWahl");
 wahl.innerHTML = (Object.keys(KARTEN).length > 1 ? '<option value="alle">🎲 Alle Themen</option>' : '') +
   Object.keys(KARTEN).map(t => `<option value="${t}">${t}</option>`).join("");
+
+function modusAnzeigen() {
+  const t = wahl.value;
+  document.getElementById("modusText").innerHTML =
+    t === "alle" ? "🎰 Modo: <b>Todos los temas</b> (alle Themen)"
+    : /preposicion/i.test(t) ? "🎰 Modo: <b>Preposiciones</b> (Präpositionen)"
+    : "🎰 Modo: <b>Sustantivos</b> (Nomen)";
+}
+wahl.addEventListener("change", modusAnzeigen);
+setTimeout(modusAnzeigen, 0);
 
 function kartenPool() {
   return wahl.value === "alle" ? Object.values(KARTEN).flat() : KARTEN[wahl.value];
@@ -1924,6 +1948,11 @@ function bewerte(eingabe, loesungen) {
     if (r !== ohneArtikel(r) && ohneAkzente(ohneArtikel(e)) === ohneAkzente(ohneArtikel(r)))
       return "artikel";
   }
+  // Präpositionen: nur das "de" am Ende fehlt (z. B. "encima" statt "encima de")
+  for (const l of loesungen) {
+    const r = sauber(l);
+    if (r.endsWith(" de") && ohneAkzente(e) === ohneAkzente(r.slice(0, -3))) return "ohneDe";
+  }
   return "falsch";
 }
 
@@ -1959,6 +1988,9 @@ function pruefen() {
     } else if (ergebnis === "akzent") {
       gewinn += GEWINN - 5; richtige++;
       walze.classList.add("halb"); info.textContent = "Akzent! " + loesungen[0];
+    } else if (ergebnis === "ohneDe") {
+      gewinn += 20; richtige++;
+      walze.classList.add("halb"); info.textContent = "„de“ fehlt! " + loesungen[0];
     } else if (ergebnis === "artikel") {
       gewinn += 20; richtige++;
       walze.classList.add("halb"); info.textContent = "Artikel! " + loesungen[0];
