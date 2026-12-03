@@ -181,6 +181,8 @@
   /* ============ SHOP + ITEMS ============ */
   #screenShop { max-width: 640px; margin: 0 auto; }
   .konto small { display: block; color: #ffcc00aa; font-size: .8rem; margin-top: 2px; }
+  .platzKnopf { display: inline; width: auto; margin: 0 0 0 2px; padding: 0 4px; font-size: .8rem;
+                background: transparent; border: 1px solid #ffcc0066; border-radius: 6px; color: inherit; }
   .itemleiste { display: flex; gap: 8px; margin-bottom: 10px; }
   .itemleiste button {
     flex: 1; margin: 0; padding: 8px 4px; font-size: 1rem; background: #1c1c1c; color: #fff;
@@ -798,15 +800,44 @@ function spielerVorbereiten() {
 }
 function loginGeaendert(daten) {
   spieler = daten;
-  if (spieler) { spielerVorbereiten(); handZeigen(); designAnwenden(); itemleisteZeigen(); }
+  if (spieler) { spielerVorbereiten(); handZeigen(); designAnwenden(); itemleisteZeigen(); platz = null; letzteePlatzAbfrage = 0; platzAktualisieren(); }
   zeige(spieler ? "screenSpiel" : "screenLogin");
+}
+
+// Platz in der Rangliste im Kontostand (kann man mit 👁 aus- und einblenden)
+const PLATZ_ANZEIGEN = true;          // false = Platz für alle ausblenden
+let platz = null, platzZeigen = true, letzteePlatzAbfrage = 0, platzTimer = null;
+try { platzZeigen = localStorage.getItem("platzZeigen") !== "nein"; } catch (e) {}
+function platzAktualisieren() {                     // höchstens alle 15 Sekunden fragen
+  if (!PLATZ_ANZEIGEN || !spieler || !window.FB || !FB.platz) return;
+  clearTimeout(platzTimer);
+  const warten = Math.max(0, letzteePlatzAbfrage + 15000 - Date.now());
+  platzTimer = setTimeout(async () => {
+    letzteePlatzAbfrage = Date.now();
+    try { platz = await FB.platz(spieler.gesamt || 0); anzeige(); }
+    catch (e) { console.warn("Platz:", e); }
+  }, warten);
+}
+function platzUmschalten(ev) {
+  ev.stopPropagation();
+  platzZeigen = !platzZeigen;
+  try { localStorage.setItem("platzZeigen", platzZeigen ? "ja" : "nein"); } catch (e) {}
+  anzeige();
+}
+function platzText() {
+  if (!PLATZ_ANZEIGEN) return "";
+  const auge = `<button class="platzKnopf" onclick="platzUmschalten(event)" title="${platzZeigen ? "Platz ausblenden" : "Platz einblenden"}">${platzZeigen ? "👁" : "🙈"}</button>`;
+  if (!platzZeigen) return " · " + auge;
+  if (!platz) return " · Platz … " + auge;
+  const medaille = ["🥇", "🥈", "🥉"][platz - 1];
+  return " · " + (medaille ? medaille + " " : "") + "Platz " + platz + " " + auge;
 }
 
 function anzeige() {
   if (!spieler) return;
   const abz = spieler.aktiv && spieler.aktiv.abzeichen ? " " + spieler.aktiv.abzeichen : "";
   document.getElementById("kontoName").innerHTML = "¡Hola, " + html(spieler.name) + abz + "!" +
-    "<small>🏆 Insgesamt: " + geldText(spieler.gesamt || 0) + "</small>";
+    "<small>🏆 Insgesamt: " + geldText(spieler.gesamt || 0) + platzText() + "</small>";
   document.getElementById("kontoGeld").textContent = geldText(spieler.geld);
 }
 
@@ -2041,7 +2072,7 @@ function pruefen() {
   spieler.geld += gewinn;
   spieler.gesamt += gewinn;
   speichern();
-  if (gewinn > 0) { geldHochzaehlen(vorher, spieler.geld); setTimeout(anzeige, 950); } else anzeige();
+  if (gewinn > 0) { geldHochzaehlen(vorher, spieler.geld); setTimeout(anzeige, 950); setTimeout(platzAktualisieren, 2000); } else anzeige();
   if (freispiele && bezahlteKarten.length && !offeneFehler().length) {
     handFaechern(handZeigen);                // Hand leer → Karten fliegen als Fächer davon
   } else {
@@ -2102,6 +2133,6 @@ setTimeout(() => {
 </script>
 
 <!-- Firebase-Verbindung (Login, Speichern, Rangliste) -->
-<script type="module" src="firebase.js?v=6"></script>
+<script type="module" src="firebase.js?v=7"></script>
 </body>
 </html>

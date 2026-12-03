@@ -10,7 +10,7 @@ import {
   signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp,
+  getFirestore, doc, getDoc, setDoc, updateDoc, serverTimestamp, where, getCountFromServer,
   collection, query, orderBy, limit, onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -87,6 +87,13 @@ window.FB = {
         ichSelbst: d.id === auth.currentUser?.uid
       })));
     }, fehler => { console.warn("Rangliste:", fehler); if (beiFehler) beiFehler(fehler); });
+  },
+
+  // Platz in der Rangliste: Anzahl der Spieler:innen mit mehr Gesamtgeld + 1
+  async platz(gesamt) {
+    const q = query(collection(db, "spieler"), where("gesamt", ">", gesamt));
+    const snap = await getCountFromServer(q);
+    return snap.data().count + 1;
   },
 
   fehlerText(e) {
