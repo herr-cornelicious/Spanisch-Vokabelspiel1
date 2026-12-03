@@ -438,6 +438,69 @@
                           border: 6px solid transparent; border-top: 8px solid #fff; }
   @keyframes blaseRein { from { transform: scale(0); } }
 
+  /* ============ SERIE 4×–9×: weitere Länder ============ */
+  /* Paella-Ufo */
+  .ufo { position: fixed; left: 0; top: 0; width: 110px; z-index: 990; pointer-events: none; text-align: center; }
+  .ufoPfanne { font-size: 5rem; line-height: 1; filter: drop-shadow(0 0 14px #7fffd4); animation: ufoWackel .35s ease-in-out infinite alternate; }
+  @keyframes ufoWackel { to { transform: rotate(7deg) translateY(-4px); } }
+  .strahl { position: absolute; left: 50%; top: 70px; width: 240px; height: 0; transform: translateX(-50%);
+            background: linear-gradient(#c6ff7acc, #c6ff7a00); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+            transition: height .35s; animation: strahlPuls .25s infinite alternate; }
+  @keyframes strahlPuls { to { opacity: .55; } }
+  .ufo.beamt .strahl { height: 280px; }
+  /* Sombrero + Trompeten */
+  .sombrero { position: fixed; left: 0; top: 0; width: 210px; z-index: 990; pointer-events: none; filter: drop-shadow(0 8px 8px #0007); }
+  .sombrero svg { width: 100%; display: block; }
+  .trompete { position: fixed; bottom: 6vh; z-index: 990; pointer-events: none; font-size: 4.5rem; line-height: 1;
+              animation: trompete 3.6s ease-in-out forwards; }
+  .trompete.rechts { right: 4vw; } .trompete.links { left: 4vw; }
+  .trompete span { display: inline-block; animation: blasen .3s ease-in-out infinite alternate; }
+  .trompete.rechts span { transform: scaleX(-1); animation-name: blasenR; }
+  @keyframes blasen { from { transform: rotate(-10deg); } to { transform: rotate(8deg) scale(1.08); } }
+  @keyframes blasenR { from { transform: scaleX(-1) rotate(-10deg); } to { transform: scaleX(-1) rotate(8deg) scale(1.08); } }
+  @keyframes trompete { 0% { transform: translateY(150%); } 12%, 85% { transform: translateY(0); } 100% { transform: translateY(150%); } }
+  /* Piñata */
+  .pinataSeil { position: fixed; left: 50%; top: 0; z-index: 995; transform-origin: 50% 0; pointer-events: none;
+                animation: pinataRein .6s ease-out, pendel 1.6s ease-in-out .6s infinite alternate; }
+  .pinataSeil::before { content: ""; position: absolute; left: 50%; top: 0; width: 3px; height: 26vh; background: #c9a36a; transform: translateX(-50%); }
+  .pinata { position: absolute; left: 50%; top: 26vh; transform: translateX(-50%); font-size: 7rem; line-height: 1;
+            cursor: pointer; pointer-events: auto; user-select: none; -webkit-user-select: none; filter: drop-shadow(0 6px 8px #0008); }
+  .pinata.treffer { animation: pinataTreffer .3s; }
+  @keyframes pinataTreffer { 30% { transform: translateX(-50%) rotate(-25deg) scale(.9); } 70% { transform: translateX(-50%) rotate(18deg); } }
+  .pinataHinweis { position: absolute; left: 50%; top: calc(26vh + 7.6rem); transform: translateX(-50%); white-space: nowrap;
+                   background: #fff; color: #111; font-weight: 900; border-radius: 12px; padding: 4px 12px; font-size: 1.1rem;
+                   box-shadow: 0 3px 8px #0007; animation: hinweisPuls .6s infinite alternate; }
+  @keyframes hinweisPuls { to { transform: translateX(-50%) scale(1.08); } }
+  @keyframes pinataRein { from { transform: translateY(-60vh); } }
+  @keyframes pendel { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+  .pinataSeil.weg { animation: pinataWeg .7s ease-in forwards; }
+  @keyframes pinataWeg { to { transform: translateY(-70vh); } }
+  /* Kondor */
+  .kondor { position: fixed; left: 0; top: 0; z-index: 990; pointer-events: none; font-size: 7rem; line-height: 1;
+            filter: drop-shadow(0 18px 10px #0005); }
+  .kondor span { display: inline-block; animation: fluegel 1.1s ease-in-out infinite alternate; }
+  @keyframes fluegel { from { transform: scaleY(1) rotate(-3deg); } to { transform: scaleY(.8) rotate(4deg); } }
+  /* Vulkan */
+  .vulkan { position: fixed; left: 50%; bottom: 0; width: 320px; z-index: 985; pointer-events: none;
+            transform: translate(-50%, 100%); animation: vulkan 4.2s ease-in-out forwards; }
+  .vulkan svg { width: 100%; display: block; }
+  @keyframes vulkan {
+    0% { transform: translate(-50%, 100%); } 14% { transform: translate(-50%, 0); }
+    18%, 22%, 26%, 30% { transform: translate(calc(-50% - 5px), 0); } 20%, 24%, 28%, 32% { transform: translate(calc(-50% + 5px), 0); }
+    34%, 86% { transform: translate(-50%, 0); } 100% { transform: translate(-50%, 100%); } }
+  .bildschirmBeben { animation: beben .08s 10; }
+  @keyframes beben { 50% { transform: translate(3px, -2px); } }
+  /* Sagrada Familia als Rakete */
+  .sagrada { position: fixed; left: 50%; bottom: 0; width: 230px; z-index: 985; pointer-events: none; transform: translate(-50%, 100%); }
+  .sagrada svg { width: 100%; display: block; }
+  .sagrada .duese { position: absolute; left: 50%; bottom: -46px; transform: translateX(-50%); font-size: 3.4rem; opacity: 0;
+                    letter-spacing: -14px; white-space: nowrap; }
+  .sagrada.zuendet .duese { opacity: 1; animation: duese .12s infinite alternate; }
+  @keyframes duese { to { transform: translateX(-50%) scaleY(1.3); } }
+  .countdown { position: fixed; left: 50%; top: 30%; z-index: 1001; pointer-events: none; transform: translate(-50%, -50%);
+               font-size: 6rem; font-weight: 900; color: #fff; text-shadow: 0 0 20px #ff6a00, 0 4px 0 #8a2b00; animation: zaehlen .9s ease-out forwards; }
+  @keyframes zaehlen { from { transform: translate(-50%, -50%) scale(2.2); opacity: 0; } 30% { opacity: 1; } to { transform: translate(-50%, -50%) scale(.8); opacity: 0; } }
+
   /* ============ LERN-EFFEKTE ============ */
   .eingaben input.treffer { border-color: #22c55e; box-shadow: 0 0 12px #22c55e; animation: hopsen .35s; }
   @keyframes hopsen { 40% { transform: translateY(-7px); } }
@@ -1215,6 +1278,22 @@ const SOUND = {
     }
   },
   boing:   (start = 0) => ton(200, 0.32, { vol: 0.14, start, bis: 700 }),
+  ufo:     () => { for (let k = 0; k < 8; k++) ton(420, 0.5, { vol: 0.05, start: k * 0.5, bis: k % 2 ? 300 : 620 }); },
+  mariachi: () => {                                  // Trompeten-Fanfare in D-Dur
+    const N = { D5: 587, Fs5: 740, A5: 880, B5: 988, D6: 1175, E5: 659, G5: 784 };
+    [["A5", 0, .14], ["A5", .18, .14], ["D6", .36, .3], ["B5", .7, .14], ["A5", .88, .14], ["Fs5", 1.06, .3],
+     ["G5", 1.42, .14], ["Fs5", 1.6, .14], ["E5", 1.78, .14], ["D5", 1.96, .5]].forEach(([n, t, d]) => {
+      ton(N[n], d, { typ: "sawtooth", vol: 0.05, start: t });
+      ton(N[n] * 1.25, d, { typ: "square", vol: 0.025, start: t });   // zweite Trompete (Terz)
+    });
+    [0, .36, .7, 1.06, 1.42, 1.96].forEach(t => ton(147, .15, { typ: "triangle", vol: 0.12, start: t }));
+  },
+  schlag:  () => { rauschen(0.12, { vol: 0.4, filter: 400 }); ton(120, 0.15, { vol: 0.25, bis: 60 }); },
+  wind:    () => rauschen(3.2, { vol: 0.12, filter: 500, bis: 1400, q: 0.6 }),
+  kondor:  () => ton(1900, 0.7, { vol: 0.05, bis: 1100 }),
+  rumpeln: () => { rauschen(0.9, { vol: 0.35, filter: 90, q: 0.5 }); ton(45, 0.9, { vol: 0.3 }); },
+  knall:   () => { rauschen(0.6, { vol: 0.5, filter: 200, bis: 60, q: 0.4 }); ton(70, 0.5, { vol: 0.35, bis: 30 }); },
+  rakete:  () => { rauschen(2.2, { vol: 0.3, filter: 150, bis: 2500, q: 0.4 }); ton(80, 2, { typ: "sawtooth", vol: 0.06, bis: 400 }); },
   bling:   () => [1568, 2093, 2637, 3136].forEach((f, i) => ton(f, 0.25, { vol: 0.06, start: i * 0.07 })),
   plopp:   () => ton(320, 0.12, { vol: 0.12, bis: 140 }),
   party:   () => {                                   // 4 Sekunden Club-Beat (128 bpm)
@@ -1444,11 +1523,8 @@ function serieAnzeigen() {
 function serieWeiter() {
   serie++;
   serieAnzeigen();
-  if (serie === 2) setTimeout(stierLauf, 1500);                 // 🇪🇸 Stier
-  if (serie >= 3) {
-    if (serie === 3) setTimeout(lamaLauf, 1500);                // 🇵🇪 Lama
-    flammenAn();
-  }
+  if (serie >= 2) setTimeout(() => serienAnimation(serie), 1500);   // 2× Stier, 3× Lama, 4× Paella …
+  if (serie >= 3) flammenAn();
 }
 function serieVorbei() {
   if (serie >= 3) flammenAus();
@@ -1515,12 +1591,12 @@ const STIER_SVG = `<svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg"
   <path d="M174,49 C180,38 191,30 204,30 C195,34 187,42 183,53 Z"/>
   <path d="M168,52 L157,46 L165,56 Z"/>
 </svg>`;
-function stierLauf() {
+function stierLauf(n = 2) {
   SOUND.hufe();
   const s = document.createElement("div");
   s.className = "stierBahn"; s.innerHTML = STIER_SVG;
   document.body.appendChild(s);
-  bonusSchild("¡Olé!", "🇪🇸 España · 2× seguidas todo correcto");
+  bonusSchild("¡Olé!", `🇪🇸 España · ${n}× seguidas todo correcto`);
   const staub = setInterval(() => {
     const r = s.getBoundingClientRect();
     wolke(r.left + 25, r.bottom - 8, "#c8a878");
@@ -1561,7 +1637,7 @@ const MACHU_SVG = `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slic
     <rect x="182" y="152" width="17" height="11"/><path d="M180,152 L190,145 L201,152 Z" fill="#7d7468"/>
   </g>
 </svg>`;
-function lamaLauf() {
+function lamaLauf(n = 3) {
   const automat = document.querySelector(".automat").getBoundingClientRect();
   const walzen = [0, 1, 2].map(i => document.getElementById("walze" + i).getBoundingClientRect());
 
@@ -1594,7 +1670,7 @@ function lamaLauf() {
     setTimeout(() => wolke(punkte[k] + groesse / 2, boden + groesse, "#e9dcc0"), 3000 * k / (punkte.length - 1));
 
   for (let k = 0; k < punkte.length - 1; k++) SOUND.boing(3 * k / (punkte.length - 1));   // Hüpf-Töne
-  bonusSchild("¡Chévere!", "🇵🇪 Perú · 3× seguidas todo correcto");
+  bonusSchild("¡Chévere!", `🇵🇪 Perú · ${n}× seguidas todo correcto`);
   setTimeout(() => { l.remove(); p.remove(); }, 3500);
 }
 
@@ -1635,9 +1711,214 @@ function schildkroete() {
   document.querySelector(".kroete")?.remove();
   const k = document.createElement("div");
   k.className = "kroete";
-  k.innerHTML = '<div class="blase">¡Más rápido! 😄<small>🇪🇨 Ecuador · Islas Galápagos</small></div><span class="tier">🐢</span>';
+  k.innerHTML = '<div class="blase">¡Más rápido! 😄<small>Ecuador · Islas Galápagos</small></div><span class="tier">🐢</span>';
   document.body.appendChild(k);
   setTimeout(() => k.remove(), 9200);
+}
+
+// =====================================================
+// SERIE 4×–9×: weitere Länder-Animationen
+// =====================================================
+const SERIE_ANIMATIONEN = { 2: stierLauf, 3: lamaLauf, 4: paellaUfo, 5: sombreroLauf, 6: pinataZeigen, 7: kondorFlug, 8: vulkanAusbruch, 9: sagradaStart };
+function serienAnimation(n) {
+  const f = SERIE_ANIMATIONEN[n] || Object.values(SERIE_ANIMATIONEN)[Math.floor(Math.random() * 8)];  // ab 10×: zufällig
+  f(n);
+}
+function untertitel(flagge, land, n) { return `${flagge} ${land} · ${n}× seguidas todo correcto`; }
+
+// 🥘 4×: Paella-Pfanne als Ufo
+function paellaUfo(n = 4) {
+  SOUND.ufo();
+  const a = document.querySelector(".automat").getBoundingClientRect();
+  const u = document.createElement("div");
+  u.className = "ufo"; u.innerHTML = '<div class="ufoPfanne">🥘</div><div class="strahl"></div>';
+  document.body.appendChild(u);
+  const zx = a.left + a.width / 2 - 55, zy = Math.max(10, a.top - 100);
+  u.animate([
+    { transform: "translate(-150px, 30px) rotate(-12deg)" },
+    { transform: `translate(${innerWidth * 0.2}px, 110px) rotate(10deg)`, offset: .18 },
+    { transform: `translate(${innerWidth * 0.1}px, 40px) rotate(-6deg)`, offset: .26 },
+    { transform: `translate(${zx}px, ${zy}px) rotate(-3deg)`, offset: .36 },
+    { transform: `translate(${zx}px, ${zy + 12}px) rotate(3deg)`, offset: .66 },
+    { transform: `translate(${innerWidth + 160}px, -180px) rotate(25deg) scale(.4)` }
+  ], { duration: 4200, easing: "ease-in-out", fill: "forwards" });
+  setTimeout(() => { u.classList.add("beamt"); emojiRegen(["✨", "🍤", "🍋"], 10, 26); }, 1550);
+  setTimeout(() => u.classList.remove("beamt"), 2750);
+  bonusSchild("¡Toma ya!", untertitel("🇪🇸", "España", n));
+  setTimeout(() => u.remove(), 4300);
+}
+
+// 👒 5×: Sombrero mit Mariachi-Trompeten
+const SOMBRERO_SVG = `<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="100" cy="80" rx="96" ry="23" fill="#d9a521" stroke="#6b4a00" stroke-width="3"/>
+  <ellipse cx="100" cy="84" rx="80" ry="13" fill="none" stroke="#c0392b" stroke-width="3" stroke-dasharray="7 5"/>
+  <path d="M60,80 C62,40 76,12 100,10 C124,12 138,40 140,80 Z" fill="#e8b52a" stroke="#6b4a00" stroke-width="3"/>
+  <path d="M61,66 L139,66 L140,80 L60,80 Z" fill="#c0392b"/>
+  <path d="M64,73 l6,-5 l6,5 l6,-5 l6,5 l6,-5 l6,5 l6,-5 l6,5 l6,-5 l6,5 l6,-5 l6,5" stroke="#27ae60" stroke-width="2.5" fill="none"/>
+  <circle cx="100" cy="40" r="4" fill="#c0392b"/><circle cx="88" cy="50" r="3" fill="#27ae60"/><circle cx="112" cy="50" r="3" fill="#27ae60"/>
+</svg>`;
+function sombreroLauf(n = 5) {
+  SOUND.mariachi();
+  const s = document.createElement("div");
+  s.className = "sombrero"; s.innerHTML = SOMBRERO_SVG;
+  document.body.appendChild(s);
+  const y = innerHeight * 0.3;
+  s.animate([
+    { transform: `translate(-240px, ${y + 80}px) rotate(-20deg)` },
+    { transform: `translate(${innerWidth * 0.25}px, ${y - 60}px) rotate(160deg)`, offset: .3 },
+    { transform: `translate(${innerWidth * 0.5 - 105}px, ${y - 90}px) rotate(360deg) scale(1.15)`, offset: .5 },
+    { transform: `translate(${innerWidth * 0.75}px, ${y - 40}px) rotate(560deg)`, offset: .7 },
+    { transform: `translate(${innerWidth + 40}px, ${y + 90}px) rotate(720deg)` }
+  ], { duration: 3600, easing: "ease-in-out", fill: "forwards" });
+  const tr = ["links", "rechts"].map(seite => {
+    const t = document.createElement("div");
+    t.className = "trompete " + seite; t.innerHTML = "<span>🎺</span>";
+    document.body.appendChild(t); return t;
+  });
+  const noten = setInterval(() => tr.forEach(t => {
+    const r = t.getBoundingClientRect();
+    const x = t.classList.contains("links") ? r.right - 10 : r.left + 10;
+    const nd = document.createElement("div"); nd.className = "note"; nd.textContent = Math.random() < .5 ? "🎵" : "🎶";
+    document.body.appendChild(nd);
+    const start = performance.now();
+    requestAnimationFrame(function steig(z) {
+      const p = (z - start) / 1300;
+      nd.style.transform = `translate(${x + Math.sin(p * 7) * 14}px, ${r.top - p * 150}px)`; nd.style.opacity = 1 - p;
+      if (p < 1) requestAnimationFrame(steig); else nd.remove();
+    });
+  }), 260);
+  bonusSchild("¡Órale!", untertitel("🇲🇽", "México", n));
+  setTimeout(() => { clearInterval(noten); s.remove(); tr.forEach(t => t.remove()); }, 3700);
+}
+
+// 🪅 6×: Piñata zum Draufklicken
+const PINATA_BONUS = 40, PINATA_SCHLAEGE = 3;
+function pinataZeigen(n = 6) {
+  if (document.querySelector(".pinataSeil")) return;
+  bonusSchild("¡Ándale!", untertitel("🇲🇽", "México", n));
+  setTimeout(pinataHerab, 1500);           // erst nach dem Schriftzug, damit nichts verdeckt wird
+}
+function pinataHerab() {
+  if (document.querySelector(".pinataSeil")) return;
+  const seil = document.createElement("div");
+  seil.className = "pinataSeil";
+  seil.innerHTML = `<div class="pinata">🪅</div><div class="pinataHinweis">¡Golpea la piñata! 👆 ×${PINATA_SCHLAEGE}</div>`;
+  document.body.appendChild(seil);
+  const p = seil.querySelector(".pinata"), hinweis = seil.querySelector(".pinataHinweis");
+  let schlaege = 0, kaputt = false;
+  const weg = setTimeout(() => { if (!kaputt) { seil.classList.add("weg"); setTimeout(() => seil.remove(), 750); } }, 8000);
+  p.addEventListener("pointerdown", ev => {
+    ev.preventDefault();
+    if (kaputt) return;
+    schlaege++;
+    SOUND.schlag();
+    p.classList.remove("treffer"); void p.offsetWidth; p.classList.add("treffer");
+    emojiRegen(["🍬", "✨"], 3, 24, { x: ev.clientX, y: ev.clientY });
+    if (schlaege < PINATA_SCHLAEGE) { hinweis.textContent = `¡Otra vez! 👆 ×${PINATA_SCHLAEGE - schlaege}`; return; }
+    // Kaputt: Süßigkeiten + Bonus
+    kaputt = true; clearTimeout(weg);
+    const r = p.getBoundingClientRect();
+    SOUND.fanfare();
+    emojiRegen(["🍬", "🍭", "🍫", "🪙", "🍬", "🪙"], 40, 32, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+    konfetti(70);
+    const vorher = spieler.geld;
+    spieler.geld += PINATA_BONUS; spieler.gesamt += PINATA_BONUS;
+    speichern(); geldHochzaehlen(vorher, spieler.geld); setTimeout(anzeige, 950);
+    bonusSchild("+" + geldText(PINATA_BONUS), "🪅 ¡Piñata rota!");
+    seil.remove();
+  });
+}
+
+// 🦅 7×: Andenkondor über den Anden
+const ANDEN_SVG = `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="andenHimmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f9fe0"/><stop offset="1" stop-color="#dff1ff"/></linearGradient></defs>
+  <rect width="400" height="220" fill="url(#andenHimmel)"/>
+  <path d="M0,150 L50,70 L80,110 L130,40 L175,105 L215,60 L260,120 L305,50 L350,110 L400,80 L400,220 L0,220 Z" fill="#7d8fa8"/>
+  <path d="M50,70 L62,90 L55,88 L45,95 L40,86 Z M130,40 L146,66 L137,62 L126,70 L118,60 Z M215,60 L228,82 L218,78 L208,86 L204,76 Z M305,50 L320,76 L310,72 L299,80 L294,68 Z" fill="#fff"/>
+  <path d="M0,220 L0,170 L60,140 L120,165 L180,135 L250,160 L320,140 L400,165 L400,220 Z" fill="#5f7a5a"/>
+</svg>`;
+function kondorFlug(n = 7) {
+  SOUND.wind();
+  const automat = document.querySelector(".automat").getBoundingClientRect();
+  const p = document.createElement("div");
+  p.className = "panorama"; p.innerHTML = ANDEN_SVG;
+  Object.assign(p.style, { left: automat.left + "px", top: automat.top + "px", width: automat.width + "px", height: automat.height + "px" });
+  document.body.appendChild(p);
+  const k = document.createElement("div");
+  k.className = "kondor"; k.innerHTML = "<span>🦅</span>";
+  document.body.appendChild(k);
+  const y = automat.top + automat.height * 0.15;
+  k.animate([
+    { transform: `translate(${innerWidth + 40}px, ${y + 40}px) rotate(4deg)` },
+    { transform: `translate(${innerWidth * 0.55}px, ${y - 30}px) rotate(-4deg)`, offset: .4 },
+    { transform: `translate(${innerWidth * 0.3}px, ${y + 10}px) rotate(3deg)`, offset: .65 },
+    { transform: `translate(-200px, ${y - 60}px) rotate(-6deg)` }
+  ], { duration: 3400, easing: "ease-in-out", fill: "forwards" });
+  setTimeout(SOUND.kondor, 900);
+  bonusSchild("¡Bacán!", untertitel("🇨🇱", "Chile", n));
+  setTimeout(() => { k.remove(); p.remove(); }, 3500);
+}
+
+// 🌋 8×: Vulkan spuckt Münzen
+const VULKAN_SVG = `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+  <path d="M0,200 L120,45 L200,45 L320,200 Z" fill="#6b4f3a"/>
+  <path d="M0,200 L70,110 C110,120 150,95 175,120 C210,100 240,130 262,115 L320,200 Z" fill="#3f8a4b"/>
+  <path d="M120,45 L200,45 L190,58 L130,58 Z" fill="#ff7a1a"/>
+  <path d="M138,58 C142,80 132,95 140,120 L150,120 C146,98 156,82 150,58 Z M168,58 C176,85 166,100 176,128 L184,124 C176,100 186,82 180,58 Z" fill="#ff5a00" opacity=".9"/>
+  <ellipse cx="160" cy="46" rx="40" ry="7" fill="#ffd23f"/>
+</svg>`;
+function vulkanAusbruch(n = 8) {
+  const v = document.createElement("div");
+  v.className = "vulkan"; v.innerHTML = VULKAN_SVG;
+  document.body.appendChild(v);
+  setTimeout(() => { SOUND.rumpeln(); document.body.classList.add("bildschirmBeben"); }, 650);
+  setTimeout(() => {
+    document.body.classList.remove("bildschirmBeben");
+    const r = v.getBoundingClientRect(), krater = { x: r.left + r.width / 2, y: r.top + r.height * 0.24 };
+    SOUND.knall();
+    emojiRegen(["🪙", "🪙", "💰", "🔥", "🪙"], 45, 32, krater);
+    for (let i = 0; i < 10; i++) setTimeout(() => wolke(krater.x + (Math.random() - .5) * 50, krater.y, "#777"), i * 90);
+    SOUND.muenze(); SOUND.muenze(0.1); SOUND.muenze(0.2);
+  }, 1450);
+  bonusSchild("¡Pura vida!", untertitel("🇨🇷", "Costa Rica", n));
+  setTimeout(() => v.remove(), 4300);
+}
+
+// 🚀 9×: Die Sagrada Familia hebt ab
+const SAGRADA_SVG = `<svg viewBox="0 0 230 300" xmlns="http://www.w3.org/2000/svg" fill="#c9a36b" stroke="#6b4e2a" stroke-width="2">
+  <path d="M30,300 L30,200 L200,200 L200,300 Z"/>
+  <path d="M60,300 L60,250 C60,230 85,230 85,250 L85,300 Z M100,300 L100,240 C100,215 130,215 130,240 L130,300 Z M145,300 L145,250 C145,230 170,230 170,250 L170,300 Z" fill="#8a6a3e"/>
+  <path d="M40,200 L44,70 C46,50 58,50 60,70 L64,200 Z"/><circle cx="52" cy="58" r="7" fill="#e74c3c"/>
+  <path d="M76,200 L80,35 C82,15 96,15 98,35 L102,200 Z"/><circle cx="89" cy="22" r="8" fill="#f1c40f"/>
+  <path d="M128,200 L132,30 C134,8 148,8 150,30 L154,200 Z"/><circle cx="141" cy="15" r="8" fill="#27ae60"/>
+  <path d="M166,200 L170,75 C172,55 184,55 186,75 L190,200 Z"/><circle cx="178" cy="62" r="7" fill="#3498db"/>
+  <g fill="#8a6a3e" stroke="none">
+    <rect x="49" y="100" width="6" height="12" rx="3"/><rect x="49" y="140" width="6" height="12" rx="3"/>
+    <rect x="86" y="70" width="6" height="12" rx="3"/><rect x="86" y="120" width="6" height="12" rx="3"/>
+    <rect x="138" y="65" width="6" height="12" rx="3"/><rect x="138" y="115" width="6" height="12" rx="3"/>
+    <rect x="175" y="110" width="6" height="12" rx="3"/><rect x="175" y="150" width="6" height="12" rx="3"/>
+  </g>
+</svg>`;
+function sagradaStart(n = 9) {
+  const s = document.createElement("div");
+  s.className = "sagrada"; s.innerHTML = SAGRADA_SVG + '<div class="duese">🔥🔥🔥</div>';
+  document.body.appendChild(s);
+  s.animate([{ transform: "translate(-50%, 100%)" }, { transform: "translate(-50%, -4vh)" }], { duration: 600, easing: "ease-out", fill: "forwards" });
+  bonusSchild("¡Qué pasada!", untertitel("🇪🇸", "España", n));
+  ["3", "2", "1"].forEach((z, i) => setTimeout(() => {
+    const c = document.createElement("div"); c.className = "countdown"; c.textContent = z;
+    document.body.appendChild(c); setTimeout(() => c.remove(), 950); SOUND.tick(); ton(660, 0.12, { vol: 0.12 });
+  }, 1700 + i * 450));
+  setTimeout(() => { s.classList.add("zuendet"); SOUND.rakete(); }, 2900);
+  setTimeout(() => {
+    const rauch = setInterval(() => {
+      const r = s.getBoundingClientRect();
+      wolke(r.left + r.width / 2 + (Math.random() - .5) * 60, r.bottom + 30, "#bbb");
+    }, 60);
+    s.animate([{ transform: "translate(-50%, -4vh)" }, { transform: "translate(-50%, -140vh)" }],
+              { duration: 1600, easing: "cubic-bezier(.6,0,.9,.6)", fill: "forwards" });
+    setTimeout(() => { clearInterval(rauch); s.remove(); }, 1700);
+  }, 3300);
 }
 
 // =====================================================
@@ -1834,15 +2115,16 @@ function dekoSetzen() {
 }
 
 // Emojis fliegen aus dem Automaten (wie der Münzregen)
-function emojiRegen(liste, anzahl, groesse = 30) {
+function emojiRegen(liste, anzahl, groesse = 30, startpunkt = null) {
   const box = document.querySelector(".automat").getBoundingClientRect();
+  const sx = startpunkt ? startpunkt.x : box.left + box.width / 2, sy = startpunkt ? startpunkt.y : box.top + box.height / 2;
   for (let i = 0; i < anzahl; i++) {
     setTimeout(() => {
       const m = document.createElement("div");
       m.className = "fliegendesEmoji"; m.style.fontSize = groesse + "px";
       m.textContent = liste[Math.floor(Math.random() * liste.length)];
       document.body.appendChild(m);
-      let x = box.left + box.width / 2 + (Math.random() - .5) * 80, y = box.top + box.height / 2;
+      let x = sx + (Math.random() - .5) * 80, y = sy;
       let vx = (Math.random() - .5) * 15, vy = -(11 + Math.random() * 12), dreh = 0;
       const vd = (Math.random() - .5) * 16;
       requestAnimationFrame(function flug() {
