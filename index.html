@@ -147,6 +147,17 @@
     .hand .karten > * { flex: 1; }
   }
 
+  /* ============ TEXTKARTEN (Deutsch → Español) ============ */
+  .textkarte { width: 100%; height: 100%; border-radius: 10px; padding: 6px 4px; box-sizing: border-box;
+               display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+               background: linear-gradient(#fffdf5, #ffefc8); border: 3px solid #e8a33d; box-shadow: inset 0 0 0 2px #fff;
+               text-align: center; color: #2a0a3a; }
+  .textkarte .tkLabel { font-size: .62rem; font-weight: 700; color: #a0661a; letter-spacing: .5px; }
+  .textkarte .tkWort { font-size: 1.05rem; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+  .textkarte.klein { height: 72px; margin: 4px auto 6px; gap: 2px; border-width: 2px; }
+  .textkarte.klein .tkWort { font-size: .8rem; }
+  .textkarte.klein .tkLabel { font-size: .55rem; }
+
   /* ============ ÜBERSICHT ALLER FEHLERKARTEN ============ */
   .hand.klickbar .karten { cursor: pointer; }
   .hand .offen .alleKnopf { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 10px;
@@ -798,6 +809,34 @@ const NOMEN = {
     ["bilder/ex_coro.jpg",      "el coro"],
     ["bilder/ex_huerto.jpg",    "el huerto escolar|el huerto"],
     ["bilder/ex_natacion.jpg",  "la natación"]
+  ],
+  // Textkarten: "text:" + deutsches Wort → auf der Walze erscheint eine Karte mit dem Wort
+  "🌍 Curso Q1 – España multicultural": [
+    ["text:die Bevölkerung",            "la población"],
+    ["text:der/die Einwohner/-in",      "el habitante|la habitante"],
+    ["text:das Wachstum",               "el crecimiento"],
+    ["text:die Ankunft",                "la llegada"],
+    ["text:das Jahrzehnt",              "la década"],
+    ["text:das Ausland",                "el extranjero"],
+    ["text:der/die Einwanderer/-in",    "el inmigrante|la inmigrante"],
+    ["text:der/die Auswanderer/-in",    "el emigrante|la emigrante"],
+    ["text:zusammenleben",              "convivir"],
+    ["text:die Diskriminierung",        "la discriminación"],
+    ["text:das Vorurteil",              "el prejuicio"],
+    ["text:die Gleichheit",             "la igualdad"],
+    ["text:der Brauch, die Gewohnheit", "la costumbre"],
+    ["text:die Mehrheit",               "la mayoría"],
+    ["text:die Küste",                  "la costa"],
+    ["text:überqueren",                 "cruzar"],
+    ["text:die Grenze",                 "la frontera"],
+    ["text:fliehen",                    "huir"],
+    ["text:das Asyl",                   "el asilo"],
+    ["text:zurückkehren",               "volver|regresar"],
+    ["text:die Arbeitslosigkeit",       "el paro"],
+    ["text:der Vertrag",                "el contrato"],
+    ["text:ausweisen, abschieben",      "expulsar|deportar"],
+    ["text:die Solidarität",            "la solidaridad"],
+    ["text:die Regierung",              "el gobierno"]
   ]
 };
 const KARTEN = NOMEN;
@@ -979,6 +1018,7 @@ function modusAnzeigen() {
   document.getElementById("modusText").innerHTML =
     t === "alle" ? "🎰 Modo: <b>Todos los temas</b> (alle Themen)"
     : /preposicion/i.test(t) ? "🎰 Modo: <b>Preposiciones</b> (Präpositionen)"
+    : KARTEN[t] && KARTEN[t].every(k => istText(k[0])) ? "🎰 Modo: <b>Vocabulario</b> (Deutsch → Español)"
     : "🎰 Modo: <b>Sustantivos</b> (Nomen)";
 }
 wahl.addEventListener("change", modusAnzeigen);
@@ -988,9 +1028,14 @@ function kartenPool() {
   return wahl.value === "alle" ? Object.values(KARTEN).flat() : KARTEN[wahl.value];
 }
 function istBild(b) { return /\.(png|jpe?g|gif|webp|svg)$/i.test(b); }
-function setzeKarte(symbol, bild) {
-  symbol.innerHTML = istBild(bild) ? `<img src="${bild}" alt="">` : bild;
+function istText(b) { return typeof b === "string" && b.startsWith("text:"); }
+// Bild, Textkarte (deutsches Wort) oder Emoji als HTML
+function kartenBild(bild, klein = false) {
+  if (istText(bild)) return `<div class="textkarte${klein ? " klein" : ""}"><span class="tkLabel">DEUTSCH</span><span class="tkWort">${html(bild.slice(5))}</span></div>`;
+  if (istBild(bild)) return `<img src="${bild}" alt="">`;
+  return bild;
 }
+function setzeKarte(symbol, bild) { symbol.innerHTML = kartenBild(bild); }
 Object.values(KARTEN).flat().forEach(k => { if (istBild(k[0])) new Image().src = k[0]; });
 
 // =====================================================
@@ -1041,7 +1086,7 @@ function karteHTML(f, i, extraKlasse = "") {
   return `<div class="spielkarte${extraKlasse}" data-bild="${f.bild}" data-wort="${html(f.wort)}">
         <div class="ecke ol${rot ? " rot" : ""}">${ecke}</div>
         <div class="ecke ur${rot ? " rot" : ""}">${ecke}</div>
-        <img src="${f.bild}" alt="">
+        ${kartenBild(f.bild, true)}
         <div class="wort">${markiere(f.eingabe, f.wort)}</div>
         ${f.eingabe ? `<div class="deine">${html(f.eingabe)}</div>` : '<div class="deine leer">(keine Antwort)</div>'}
       </div>`;
