@@ -147,6 +147,19 @@
     .hand .karten > * { flex: 1; }
   }
 
+  /* ============ ÜBERSICHT ALLER FEHLERKARTEN ============ */
+  .hand.klickbar .karten { cursor: pointer; }
+  .hand .offen .alleKnopf { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 10px;
+                            background: #ffcc00; color: #2a0a3a; font-weight: bold; cursor: pointer; }
+  .hand.gesperrt { animation: schuetteln .4s; }
+  .popupbox.uebersicht { max-width: 760px; width: 100%; max-height: 88vh; display: flex; flex-direction: column; }
+  .uebersichtGitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px;
+                      overflow-y: auto; padding: 4px 4px 12px; margin-bottom: 12px; text-align: center; }
+  .uebersichtGitter .spielkarte { margin: 0; cursor: pointer; }
+  .uebersichtGitter .spielkarte:active { transform: scale(.96); }
+  .uebersichtGitter .spielkarte img { height: 64px; }
+  .uebersichtGitter .spielkarte .wort { font-size: .95rem; }
+
   /* ============ FREISPIELE (Repaso) ============ */
   .automat.gratis {
     background: linear-gradient(#2ecc71, #0b6e35);
@@ -604,7 +617,7 @@
    <div class="spielbereich">
 
     <!-- Die "Hand": letzte drei Fehler als Spielkarten -->
-    <aside class="hand">
+    <aside class="hand" id="hand" onclick="handKlick()">
       <h3>🃏 Tu mano – ¡Repasa!</h3>
       <div class="karten" id="handKarten"></div>
       <div class="offen" id="offenText"></div>
@@ -675,6 +688,16 @@
     <div class="shopListe" id="shopAbzeichen"></div>
     <p class="klein" style="margin:16px 0">Die Rangliste zählt dein <b>insgesamt verdientes</b> Geld – Einkaufen kostet dich also keinen Platz.</p>
     <button onclick="zeige('screenSpiel')">← Zurück zum Automaten</button>
+  </div>
+
+  <!-- ===== POPUP: alle Fehlerkarten ===== -->
+  <div class="popup" id="popupAlleKarten" onclick="if (event.target === this) alleKartenSchliessen()">
+    <div class="popupbox uebersicht">
+      <h2 id="alleKartenTitel">🃏 Todas tus cartas</h2>
+      <p style="margin-bottom:10px">Tippe auf eine Karte, um das Wort zu hören 🔊</p>
+      <div class="uebersichtGitter" id="alleKartenGitter"></div>
+      <button onclick="alleKartenSchliessen()">Cerrar ✕</button>
+    </div>
   </div>
 
   <!-- ===== POPUP: Freispiele ===== -->
@@ -1011,28 +1034,58 @@ function markiere(eingabe, richtig) {
 }
 
 let letzteHandSpitze;            // undefined = erstes Anzeigen ohne Animation
-function handZeigen() {
-  const offen = offeneFehler();
-  const farben = [["♥", true], ["♠", false], ["♦", true]], werte = ["A", "K", "Q"];
-  let inhalt = "";
-  for (let i = 0; i < 3; i++) {
-    const f = offen[i];
-    if (!f) { inhalt += '<div class="kartenruecken">🂠</div>'; continue; }
-    const [farbe, rot] = farben[i];
-    const ecke = `${werte[i]}<br>${farbe}`;
-    const neu = (i === 0 && f.bild !== letzteHandSpitze && letzteHandSpitze !== undefined) ? " neu" : "";
-    inhalt += `<div class="spielkarte${neu}" data-bild="${f.bild}">
+function karteHTML(f, i, extraKlasse = "") {
+  const farben = [["♥", true], ["♠", false], ["♦", true], ["♣", false]], werte = ["A", "K", "Q", "J", "10", "9", "8", "7"];
+  const [farbe, rot] = farben[i % 4];
+  const ecke = `${werte[i % werte.length]}<br>${farbe}`;
+  return `<div class="spielkarte${extraKlasse}" data-bild="${f.bild}" data-wort="${html(f.wort)}">
         <div class="ecke ol${rot ? " rot" : ""}">${ecke}</div>
         <div class="ecke ur${rot ? " rot" : ""}">${ecke}</div>
         <img src="${f.bild}" alt="">
         <div class="wort">${markiere(f.eingabe, f.wort)}</div>
         ${f.eingabe ? `<div class="deine">${html(f.eingabe)}</div>` : '<div class="deine leer">(keine Antwort)</div>'}
       </div>`;
+}
+
+// Klick auf die Hand: bei mehr als 3 Fehlern alle Karten zeigen – aber nur in der Spielpause
+function handKlick() {
+  if (!spieler || offeneFehler().length <= 3) return;
+  if (rundeLaeuft) {
+    const h = document.getElementById("hand");
+    h.classList.remove("gesperrt"); void h.offsetWidth; h.classList.add("gesperrt");
+    document.getElementById("offenText").textContent = "⏳ Erst nach der Runde ansehen!";
+    setTimeout(handZeigen, 1600);
+    return;
+  }
+  alleKartenZeigen();
+}
+function alleKartenZeigen() {
+  const offen = offeneFehler();
+  document.getElementById("alleKartenTitel").textContent = `🃏 Todas tus cartas (${offen.length})`;
+  const gitter = document.getElementById("alleKartenGitter");
+  gitter.innerHTML = offen.map((f, i) => karteHTML(f, i)).join("");
+  gitter.querySelectorAll(".spielkarte").forEach(k =>
+    k.addEventListener("click", () => sprechen([k.dataset.wort])));
+  document.getElementById("popupAlleKarten").classList.add("zeigen");
+}
+function alleKartenSchliessen() { document.getElementById("popupAlleKarten").classList.remove("zeigen"); }
+document.addEventListener("keydown", e => { if (e.key === "Escape") alleKartenSchliessen(); });
+
+function handZeigen() {
+  const offen = offeneFehler();
+  let inhalt = "";
+  for (let i = 0; i < 3; i++) {
+    const f = offen[i];
+    if (!f) { inhalt += '<div class="kartenruecken">🂠</div>'; continue; }
+    const neu = (i === 0 && f.bild !== letzteHandSpitze && letzteHandSpitze !== undefined) ? " neu" : "";
+    inhalt += karteHTML(f, i, neu);
   }
   document.getElementById("handKarten").innerHTML = inhalt;
   letzteHandSpitze = offen[0] ? offen[0].bild : null;
-  document.getElementById("offenText").textContent =
-    offen.length ? offen.length + (offen.length === 1 ? " Wort" : " Wörter") + " zum Wiederholen" : "Keine Fehler – ¡genial!";
+  document.getElementById("offenText").innerHTML =
+    (offen.length ? offen.length + (offen.length === 1 ? " Wort" : " Wörter") + " zum Wiederholen" : "Keine Fehler – ¡genial!") +
+    (offen.length > 3 ? '<br><span class="alleKnopf">👆 Alle ansehen</span>' : "");
+  document.getElementById("hand").classList.toggle("klickbar", offen.length > 3);
 }
 
 // =====================================================
