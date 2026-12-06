@@ -77,6 +77,32 @@ window.FB = {
 
   // Ruft "anzeigen" bei jeder Änderung der Top 10 auf.
   // Gibt eine Funktion zurück, mit der man das Beobachten stoppt.
+  // Rangliste über eine normale Web-Anfrage (falls die Live-Verbindung blockiert ist)
+  async rangliste() {
+    const token = await auth.currentUser.getIdToken();
+    const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents:runQuery`;
+    const antwort = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({ structuredQuery: {
+        from: [{ collectionId: "spieler" }],
+        orderBy: [{ field: { fieldPath: "gesamt" }, direction: "DESCENDING" }],
+        limit: 10 } })
+    });
+    if (!antwort.ok) throw { code: "http-" + antwort.status, message: (await antwort.text()).slice(0, 200) };
+    const zahl = v => v ? Number(v.integerValue ?? v.doubleValue ?? 0) : NaN;
+    return (await antwort.json()).filter(x => x.document).map(x => {
+      const d = x.document.fields || {};
+      const aktiv = d.aktiv && d.aktiv.mapValue && d.aktiv.mapValue.fields;
+      return {
+        name: d.name && d.name.stringValue,
+        gesamt: zahl(d.gesamt),
+        abzeichen: (aktiv && aktiv.abzeichen && aktiv.abzeichen.stringValue) || "",
+        ichSelbst: x.document.name.split("/").pop() === auth.currentUser.uid
+      };
+    });
+  },
+
   beobachteRangliste(anzeigen, beiFehler) {
     const q = query(collection(db, "spieler"), orderBy("gesamt", "desc"), limit(10));
     return onSnapshot(q, snap => {

@@ -163,6 +163,9 @@
   .hand .offen .alleKnopf { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 10px;
                             background: #ffcc00; color: #2a0a3a; font-weight: bold; cursor: pointer; }
   .hand.gesperrt { animation: schuetteln .4s; }
+  .gutscheinKnopf { margin: 8px 0 0; padding: 9px 6px; font-size: .9rem; background: linear-gradient(#2ecc71, #0b6e35);
+                    color: #fff; box-shadow: 0 0 12px #2ecc71aa; animation: gutscheinPuls 1.2s ease-in-out infinite alternate; }
+  @keyframes gutscheinPuls { to { box-shadow: 0 0 22px #2ecc71; transform: scale(1.03); } }
   .popupbox.uebersicht { max-width: 760px; width: 100%; max-height: 88vh; display: flex; flex-direction: column; }
   .uebersichtGitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px;
                       overflow-y: auto; padding: 4px 4px 12px; margin-bottom: 12px; text-align: center; }
@@ -596,6 +599,7 @@
   .liste .platz { width: 40px; font-weight: bold; }
   .liste .spielername { flex: 1; }
   .liste .punkte { color: #ffcc00; font-weight: bold; }
+  .liste li.stand { justify-content: center; background: none; border: none; color: #888; font-size: .8rem; padding: 2px; }
   .knoepfe { display: flex; gap: 8px; }
   .knoepfe button { flex: 1; }
 </style>
@@ -632,6 +636,7 @@
       <h3>🃏 Tu mano – ¡Repasa!</h3>
       <div class="karten" id="handKarten"></div>
       <div class="offen" id="offenText"></div>
+      <button id="btnGutschein" class="gutscheinKnopf" style="display:none" onclick="event.stopPropagation(); freispieleStarten()">🎁 Freispiele starten</button>
     </aside>
 
     <div class="hauptspalte">
@@ -884,8 +889,8 @@ function zeige(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   document.getElementById(id).classList.add("active");
   if (id === "screenSpiel") anzeige();
-  if (id === "screenRangliste") ranglisteStarten();
   if (id === "screenShop") shopZeigen();
+  if (id === "screenRangliste") ranglisteStarten();
   else if (ranglisteStopp) { ranglisteStopp(); ranglisteStopp = null; }
 }
 
@@ -970,39 +975,73 @@ function anzeige() {
 // 4) RANGLISTE (live)
 // =====================================================
 let ranglisteStopp = null;
-function ranglisteStarten() {
-  if (ranglisteStopp) return;
+function ranglisteZeichnen(eintraege, quelle) {
   const liste = document.getElementById("ranglisteListe");
-  liste.innerHTML = "<li>Cargando...</li>";
-  let geladen = false;
-  // Falls nach 10 Sekunden nichts kommt: Hinweis statt endlosem "Cargando"
-  const warte = setTimeout(() => {
-    if (!geladen) liste.innerHTML = '<li>⚠️ Die Rangliste lädt nicht. Prüfe die Internetverbindung.</li>' + NEU_LADEN;
-  }, 10000);
-  ranglisteStopp = FB.beobachteRangliste(eintraege => {
-    geladen = true; clearTimeout(warte);
-    const medaillen = ["🥇", "🥈", "🥉"];
-    const sicher = t => String(t == null ? "" : t).replace(/[<>&"]/g, "").slice(0, 20);
-    let zeilen = "", i = 0;
-    eintraege.forEach(e => {
-      try {                                   // ein kaputter Eintrag darf die Liste nicht lahmlegen
-        const betrag = Number(e.gesamt);
-        if (!e.name || !isFinite(betrag)) return;
-        zeilen += `
+  const medaillen = ["🥇", "🥈", "🥉"];
+  const sicher = t => String(t == null ? "" : t).replace(/[<>&"]/g, "").slice(0, 20);
+  let zeilen = "", i = 0;
+  eintraege.forEach(e => {
+    try {                                     // ein kaputter Eintrag darf die Liste nicht lahmlegen
+      const betrag = Number(e.gesamt);
+      if (!e.name || !isFinite(betrag)) return;
+      zeilen += `
       <li class="${e.ichSelbst ? "ich" : ""}">
         <span class="platz">${medaillen[i] || (i + 1) + "."}</span>
         <span class="spielername">${sicher(e.name)} ${typeof e.abzeichen === "string" ? sicher(e.abzeichen).slice(0, 4) : ""}</span>
         <span class="punkte">${geldText(Math.round(betrag))}</span>
       </li>`;
-        i++;
-      } catch (f) { console.warn("Eintrag übersprungen:", f); }
-    });
-    liste.innerHTML = zeilen || "<li>Noch niemand da – spiel los!</li>";
-  }, fehler => {
-    geladen = true; clearTimeout(warte);
-    ranglisteStopp = null;                    // beim nächsten Öffnen neu versuchen
-    liste.innerHTML = `<li>⚠️ Die Rangliste konnte nicht geladen werden.<br><small>Fehler: ${String(fehler && (fehler.code || fehler.message) || fehler).replace(/[<>&]/g, "")}</small></li>` + NEU_LADEN;
+      i++;
+    } catch (f) { console.warn("Eintrag übersprungen:", f); }
   });
+  const uhr = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  liste.innerHTML = (zeilen || "<li>Noch niemand da – spiel los!</li>") +
+    `<li class="stand">${quelle === "live" ? "🟢 live" : "🔄 aktualisiert sich alle 20 s"} · Stand ${uhr}</li>`;
+}
+
+let ranglisteIntervall = null;
+function ranglisteStarten() {
+  if (ranglisteStopp) return;
+  const liste = document.getElementById("ranglisteListe");
+  liste.innerHTML = "<li>Cargando...</li>";
+  let liveDa = false, ersatzLaeuft = false, letzterFehler = null;
+
+  // Weg 2: normale Web-Anfrage, falls die Live-Verbindung nach 4 s nichts liefert
+  async function ersatzLaden() {
+    try { ranglisteZeichnen(await FB.rangliste(), "ersatz"); letzterFehler = null; }
+    catch (f) {
+      letzterFehler = f;
+      console.warn("Rangliste (Ersatz):", f);
+      liste.innerHTML = `<li>⚠️ Die Rangliste konnte nicht geladen werden.<br><small>Fehler: ${String(f && (f.code || f.message) || f).replace(/[<>&]/g, "")}</small></li>` + NEU_LADEN;
+    }
+  }
+  const ersatzStart = setTimeout(() => {
+    if (liveDa || !FB.rangliste) return;
+    ersatzLaeuft = true;
+    ersatzLaden();
+    ranglisteIntervall = setInterval(ersatzLaden, 20000);
+  }, 4000);
+
+  // Weg 1: Live-Verbindung
+  let liveStopp = () => {};
+  try {
+    liveStopp = FB.beobachteRangliste(eintraege => {
+      liveDa = true; clearTimeout(ersatzStart);
+      if (ranglisteIntervall) { clearInterval(ranglisteIntervall); ranglisteIntervall = null; }
+      ranglisteZeichnen(eintraege, "live");
+    }, fehler => {
+      console.warn("Rangliste (live):", fehler);
+      if (!ersatzLaeuft && FB.rangliste) {      // sofort auf Weg 2 wechseln
+        clearTimeout(ersatzStart); ersatzLaeuft = true;
+        ersatzLaden(); ranglisteIntervall = setInterval(ersatzLaden, 20000);
+      }
+    });
+  } catch (f) { console.warn("Rangliste (live) nicht gestartet:", f); }
+
+  ranglisteStopp = () => {
+    clearTimeout(ersatzStart);
+    if (ranglisteIntervall) { clearInterval(ranglisteIntervall); ranglisteIntervall = null; }
+    try { liveStopp(); } catch (f) {}
+  };
 }
 const NEU_LADEN = '<li style="justify-content:center"><button class="dark" style="margin:0" onclick="ranglisteStopp && ranglisteStopp(); ranglisteStopp = null; ranglisteStarten()">🔄 Nochmal versuchen</button></li>';
 
@@ -1131,6 +1170,7 @@ function handZeigen() {
     (offen.length ? offen.length + (offen.length === 1 ? " Wort" : " Wörter") + " zum Wiederholen" : "Keine Fehler – ¡genial!") +
     (offen.length > 3 ? '<br><span class="alleKnopf">👆 Alle ansehen</span>' : "");
   document.getElementById("hand").classList.toggle("klickbar", offen.length > 3);
+  gutscheinKnopfZeigen();
 }
 
 // =====================================================
@@ -1142,11 +1182,28 @@ function popupZeigen() {
   const n = offeneFehler().length;
   if (!n) return;
   document.getElementById("popupAnzahl").textContent = n + (n === 1 ? " Fehlerwort" : " Fehlerwörter");
+  gutscheinSetzen(true);                     // bleibt erhalten, falls "Später" gewählt wird
   document.getElementById("popupGratis").classList.add("zeigen");
 }
-function popupSchliessen() { document.getElementById("popupGratis").classList.remove("zeigen"); }
+function popupSchliessen() { document.getElementById("popupGratis").classList.remove("zeigen"); gutscheinKnopfZeigen(); }
+
+// "Später" gewählt → die Freispiele bleiben als Gutschein erhalten (Knopf in der Hand)
+function gutscheinSchluessel() { return "freispielGutschein_" + (spieler ? spieler.name : ""); }
+function gutscheinDa() { try { return localStorage.getItem(gutscheinSchluessel()) === "ja"; } catch (e) { return false; } }
+function gutscheinSetzen(an) { try { an ? localStorage.setItem(gutscheinSchluessel(), "ja") : localStorage.removeItem(gutscheinSchluessel()); } catch (e) {} }
+function gutscheinKnopfZeigen() {
+  const k = document.getElementById("btnGutschein");
+  if (!k || !spieler) return;
+  const n = offeneFehler().length;
+  const sichtbar = gutscheinDa() && n > 0 && !freispiele;
+  k.style.display = sichtbar ? "" : "none";
+  k.disabled = rundeLaeuft || document.getElementById("btnDrehen").disabled;
+  k.textContent = "🎁 Freispiele starten (" + n + ")";
+}
 
 function freispieleStarten() {
+  if (rundeLaeuft || !offeneFehler().length || document.getElementById("btnDrehen").disabled) return;
+  gutscheinSetzen(false);                    // Gutschein wird eingelöst
   popupSchliessen();
   freispiele = true;
   document.querySelector(".automat").classList.add("gratis");
@@ -1166,6 +1223,7 @@ function freispieleBeenden() {
   document.getElementById("regeln").innerHTML = REGELN_NORMAL;
   wahl.disabled = false;
   drehKnopfText();
+  gutscheinKnopfZeigen();
 }
 function drehKnopfText() {
   document.getElementById("btnDrehen").textContent = freispiele
@@ -1193,6 +1251,7 @@ function drehen() {
     pool = kartenPool();
   }
   hebelZiehen();
+  setTimeout(gutscheinKnopfZeigen, 0);
   // bis zu 3 verschiedene Karten (bei weniger Fehlerwörtern bleiben Walzen leer)
   aktuelleKarten = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
 
@@ -1809,7 +1868,7 @@ function schildkroete() {
   document.querySelector(".kroete")?.remove();
   const k = document.createElement("div");
   k.className = "kroete";
-  k.innerHTML = '<div class="blase">¡Más rápido! 😄<small>Ecuador · Islas Galápagos</small></div><span class="tier">🐢</span>';
+  k.innerHTML = '<div class="blase">¡Más rápido! 😄</div><span class="tier">🐢</span>';
   document.body.appendChild(k);
   setTimeout(() => k.remove(), 9200);
 }
@@ -2318,6 +2377,7 @@ let timerId = null, startZeit = 0, rundeLaeuft = false, zeitLimit = ZEIT;
 function timerStarten() {
   startZeit = Date.now();
   rundeLaeuft = true;
+  gutscheinKnopfZeigen();
   zeitLimit = ZEIT; zeitGenutzt = false; pistaGenutzt.clear();
   document.querySelectorAll(".loesung").forEach(l => l.classList.remove("pistaText"));
   itemleisteZeigen();
@@ -2338,6 +2398,7 @@ function timerTick() {
 function timerStoppen() {
   clearInterval(timerId);
   rundeLaeuft = false;
+  setTimeout(gutscheinKnopfZeigen, 0);
 }
 
 // =====================================================
@@ -2513,6 +2574,6 @@ setTimeout(() => {
 </script>
 
 <!-- Firebase-Verbindung (Login, Speichern, Rangliste) -->
-<script type="module" src="firebase.js?v=7"></script>
+<script type="module" src="firebase.js?v=8"></script>
 </body>
 </html>
