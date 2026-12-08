@@ -332,6 +332,41 @@
   @keyframes trotten { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-12px) rotate(4deg); } }
   .fliegendesEmoji { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; font-size: 30px; line-height: 1; }
 
+  /* ============ STICKERALBUM ============ */
+  #screenAlbum { max-width: 760px; margin: 0 auto; }
+  .albumKopf { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 6px; }
+  .albumKopf h1 { margin: 0; }
+  .albumZaehler { font-size: 1.3rem; font-weight: bold; color: #ffcc00; }
+  .albumBalken { height: 10px; background: #222; border-radius: 6px; overflow: hidden; margin-bottom: 16px; }
+  .albumBalken div { height: 100%; background: linear-gradient(90deg, #ffcc00, #ff8800); transition: width .6s; }
+  .albumGitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .cromo { position: relative; border-radius: 16px; padding: 12px 10px 14px; text-align: center; min-height: 250px;
+           background: linear-gradient(160deg, #fffaf0, #ffe9b8); color: #2a0a3a; border: 3px solid #e8a33d;
+           box-shadow: 0 5px 14px #000a, inset 0 0 0 3px #fff; cursor: pointer; transition: transform .15s; }
+  .cromo:active { transform: scale(.97) rotate(-1deg); }
+  .cromo .nr { position: absolute; top: 6px; left: 10px; font-size: .75rem; font-weight: 900; color: #a0661a; }
+  .cromo .land { position: absolute; top: 6px; right: 10px; font-size: .7rem; font-weight: 700; color: #a0661a; text-transform: uppercase; }
+  .cromo .bild { font-size: 3.6rem; line-height: 1.2; margin: 14px 0 4px; filter: drop-shadow(0 3px 3px #0004); }
+  .cromo .titel2 { font-weight: 900; font-size: 1.05rem; }
+  .cromo .ruf { margin: 6px auto 2px; display: inline-block; background: #2a0a3a; color: #ffcc00; font-weight: 900;
+                border-radius: 10px; padding: 2px 10px; font-size: 1rem; }
+  .cromo .bedeutung { font-size: .78rem; font-style: italic; color: #6b4e2a; }
+  .cromo .fakt { font-size: .76rem; margin-top: 8px; line-height: 1.3; color: #3a2a4a; }
+  .cromo.zu { background: repeating-linear-gradient(45deg, #1d1d1d 0 10px, #242424 10px 20px); border: 3px dashed #555;
+              box-shadow: inset 0 0 20px #000; color: #777; cursor: default; }
+  .cromo.zu .frage { font-size: 4.5rem; font-weight: 900; color: #555; margin: 34px 0 10px; }
+  .cromo.zu .tipp { font-size: .8rem; color: #888; }
+  .cromo.neu { animation: cromoNeu 1.2s ease-out; }
+  @keyframes cromoNeu { 0% { transform: rotateY(180deg) scale(.6); } 60% { transform: rotateY(0) scale(1.08); } 100% { transform: none; } }
+  .cromoToast { position: fixed; left: 50%; bottom: 18px; z-index: 1003; transform: translateX(-50%);
+                background: linear-gradient(#fffaf0, #ffe9b8); color: #2a0a3a; border: 3px solid #e8a33d; border-radius: 16px;
+                padding: 8px 16px; font-weight: 900; box-shadow: 0 6px 20px #000c; display: flex; align-items: center; gap: 10px;
+                cursor: pointer; animation: toastRein .5s cubic-bezier(.3,1.6,.5,1), toastRaus .4s ease-in 3.6s forwards; }
+  .cromoToast .gross { font-size: 2.2rem; }
+  .cromoToast small { display: block; font-weight: 600; color: #a0661a; }
+  @keyframes toastRein { from { transform: translate(-50%, 140%); } }
+  @keyframes toastRaus { to { transform: translate(-50%, 160%); opacity: 0; } }
+
   /* ============ TON-KNOPF ============ */
   .tonKnopf {
     position: fixed; top: 10px; right: 10px; z-index: 1002; width: 50px; height: 50px; padding: 0;
@@ -679,6 +714,7 @@
     <div class="knoepfe">
       <button class="dark" onclick="zeige('screenRangliste')">🏆 Rangliste</button>
       <button class="dark" onclick="zeige('screenShop')">🛒 Tienda</button>
+      <button class="dark" onclick="zeige('screenAlbum')">📒 Álbum</button>
       <button class="dark" onclick="abmelden()">Abmelden</button>
     </div>
     </div><!-- /hauptspalte -->
@@ -703,6 +739,15 @@
     <h2 class="shopAbschnitt">🏅 Abzeichen</h2>
     <div class="shopListe" id="shopAbzeichen"></div>
     <p class="klein" style="margin:16px 0">Die Rangliste zählt dein <b>insgesamt verdientes</b> Geld – Einkaufen kostet dich also keinen Platz.</p>
+    <button onclick="zeige('screenSpiel')">← Zurück zum Automaten</button>
+  </div>
+
+  <!-- ===== BILDSCHIRM 5: Stickeralbum ===== -->
+  <div class="screen" id="screenAlbum">
+    <div class="albumKopf"><h1>📒 <span class="gold">Mi álbum</span></h1><div class="albumZaehler" id="albumZaehler"></div></div>
+    <div class="albumBalken"><div id="albumBalken"></div></div>
+    <p class="sub" style="margin-bottom:14px">Sammle alle Cromos! Tippe auf einen Sticker, um den Ausruf zu hören 🔊</p>
+    <div class="albumGitter" id="albumGitter"></div>
     <button onclick="zeige('screenSpiel')">← Zurück zum Automaten</button>
   </div>
 
@@ -870,10 +915,17 @@ function speichern() {                       // fasst schnelle Änderungen (z. B
 }
 function jetztSpeichern() {
   letzteSpeicherung = Date.now();
-  FB.speichere({
+  const felder = {
     geld: spieler.geld, gesamt: spieler.gesamt, fehler: spieler.fehler,
     inventar: spieler.inventar, besitz: spieler.besitz, aktiv: spieler.aktiv
-  }).catch(async fehler => {
+  };
+  if (spieler.sticker && spieler.sticker.length) felder.sticker = spieler.sticker;
+  FB.speichere(felder).catch(async fehler => {
+    // Falls die Firebase-Regeln Sticker noch nicht erlauben: ohne Sticker nochmal speichern
+    if (felder.sticker && fehler && fehler.code === "permission-denied") {
+      delete felder.sticker;
+      try { await FB.speichere(felder); return; } catch (f2) { fehler = f2; }
+    }
     console.warn("Speichern fehlgeschlagen:", fehler);
     // Bei Fehler: Stand vom Server neu holen
     const daten = await FB.ladeSpieler();
@@ -890,6 +942,7 @@ function zeige(id) {
   document.getElementById(id).classList.add("active");
   if (id === "screenSpiel") anzeige();
   if (id === "screenShop") shopZeigen();
+  if (id === "screenAlbum") albumZeigen();
   if (id === "screenRangliste") ranglisteStarten();
   else if (ranglisteStopp) { ranglisteStopp(); ranglisteStopp = null; }
 }
@@ -922,6 +975,8 @@ function abmelden() { FB.ausloggen(); }
 
 // Wird von firebase.js aufgerufen, wenn sich der Login-Status ändert
 function spielerVorbereiten() {
+  // Sticker: Server + Sicherung auf diesem Gerät zusammenführen
+  spieler.sticker = [...new Set([...(spieler.sticker || []), ...stickerLokal()])];
   spieler.fehler = spieler.fehler || [];
   if (typeof spieler.gesamt !== "number") spieler.gesamt = spieler.geld;   // bisherige Spieler:innen
   spieler.inventar = spieler.inventar || {};
@@ -1833,6 +1888,7 @@ function lamaLauf(n = 3) {
 
 // Tango-Paar tanzt durchs Bild (alle Fehler im Repaso bezahlt)
 function tangoLauf() {
+  stickerFreischalten("tango", 4800);
   SOUND.tango();
   const t = document.createElement("div");
   t.className = "tango"; t.innerHTML = '<span class="paar">💃🕺</span>';
@@ -1865,6 +1921,7 @@ function tangoLauf() {
 
 // Galápagos-Schildkröte kriecht durchs Bild (Zeit abgelaufen)
 function schildkroete() {
+  stickerFreischalten("tortuga", 2500);
   document.querySelector(".kroete")?.remove();
   const k = document.createElement("div");
   k.className = "kroete";
@@ -1880,6 +1937,7 @@ const SERIE_ANIMATIONEN = { 2: stierLauf, 3: lamaLauf, 4: paellaUfo, 5: sombrero
 function serienAnimation(n) {
   const f = SERIE_ANIMATIONEN[n] || Object.values(SERIE_ANIMATIONEN)[Math.floor(Math.random() * 8)];  // ab 10×: zufällig
   f(n);
+  stickerFreischalten(STICKER_ZU_FUNKTION[f.name], f.name === "pinataZeigen" ? 1200 : 3800);
 }
 function untertitel(flagge, land, n) { return `${flagge} ${land} · ${n}× seguidas todo correcto`; }
 
@@ -2370,6 +2428,78 @@ function designGewinn(jackpot) {
 }
 
 // =====================================================
+// STICKERALBUM (Cromos) – besondere Errungenschaften
+// =====================================================
+const STICKER = [
+  { id: "toro",     bild: "🐂",   titel: "El toro",            land: "España",     ruf: "¡Olé!",         bedeutung: "Bravo! / So ist's richtig!",
+    fakt: "Große schwarze Stier-Figuren stehen an vielen Landstraßen in ganz Spanien.",              tipp: "2× seguidas todo correcto", fn: "stierLauf" },
+  { id: "llama",    bild: "🦙",   titel: "La llama",           land: "Perú",       ruf: "¡Chévere!",     bedeutung: "Super! / Toll!",
+    fakt: "Machu Picchu ist eine Inka-Stadt hoch oben in den Anden – auf rund 2.400 m Höhe.",       tipp: "3× seguidas todo correcto", fn: "lamaLauf" },
+  { id: "paella",   bild: "🥘",   titel: "La paella",          land: "España",     ruf: "¡Toma ya!",     bedeutung: "Da hast du's! / Wow!",
+    fakt: "Die Paella kommt aus Valencia und wird in einer großen, flachen Pfanne gekocht.",         tipp: "4× seguidas todo correcto", fn: "paellaUfo" },
+  { id: "sombrero", bild: "👒",   titel: "El sombrero",        land: "México",     ruf: "¡Órale!",       bedeutung: "Los geht's! / Wow!",
+    fakt: "Mariachi-Musik mit Trompeten und Gitarren gehört zum UNESCO-Kulturerbe.",                 tipp: "5× seguidas todo correcto", fn: "sombreroLauf" },
+  { id: "pinata",   bild: "🪅",   titel: "La piñata",          land: "México",     ruf: "¡Ándale!",      bedeutung: "Los, mach schon!",
+    fakt: "Piñatas werden auf Geburtstagen und in der Weihnachtszeit (las posadas) zerschlagen.",   tipp: "6× seguidas todo correcto", fn: "pinataZeigen" },
+  { id: "condor",   bild: "🦅",   titel: "El cóndor",          land: "Chile",      ruf: "¡Bacán!",       bedeutung: "Cool! (in Chile)",
+    fakt: "Der Andenkondor hat über 3 m Flügelspannweite und ist im Wappen von Chile.",              tipp: "7× seguidas todo correcto", fn: "kondorFlug" },
+  { id: "volcan",   bild: "🌋",   titel: "El volcán",          land: "Costa Rica", ruf: "¡Pura vida!",   bedeutung: "Lebensfreude! / Alles gut!",
+    fakt: "In Costa Rica gibt es viele Vulkane, z. B. den Arenal. „Pura vida“ sagt man dort ständig.", tipp: "8× seguidas todo correcto", fn: "vulkanAusbruch" },
+  { id: "sagrada",  bild: "⛪🚀", titel: "La Sagrada Familia", land: "España",     ruf: "¡Qué pasada!",  bedeutung: "Wahnsinn!",
+    fakt: "Antoni Gaudís Kirche in Barcelona wird seit 1882 gebaut – und ist noch nicht ganz fertig.", tipp: "9× seguidas todo correcto", fn: "sagradaStart" },
+  { id: "tango",    bild: "💃🕺", titel: "El tango",           land: "Argentina",  ruf: "¡Genial, che!", bedeutung: "Super, du! („che“ = typische Anrede)",
+    fakt: "Der Tango stammt aus Buenos Aires. „Che“ sagt man in Argentinien statt „oye“.",          tipp: "Alle Fehler in den Freispielen bezahlen" },
+  { id: "tortuga",  bild: "🐢",   titel: "La tortuga",         land: "Ecuador",    ruf: "¡Más rápido!",  bedeutung: "Schneller!",
+    fakt: "Die Riesenschildkröten der Galápagos-Inseln können über 100 Jahre alt werden.",          tipp: "Zeit abgelaufen 😉" }
+];
+const STICKER_ZU_FUNKTION = Object.fromEntries(STICKER.filter(s => s.fn).map(s => [s.fn, s.id]));
+
+function stickerSchluessel() { return "sticker_" + (spieler ? spieler.name : ""); }
+function stickerLokal() { try { return JSON.parse(localStorage.getItem(stickerSchluessel()) || "[]"); } catch (e) { return []; } }
+function hatSticker(id) { return spieler && spieler.sticker.includes(id); }
+
+function stickerFreischalten(id, verzoegerung = 3600) {
+  if (!spieler || !id || hatSticker(id)) return;
+  spieler.sticker.push(id);
+  try { localStorage.setItem(stickerSchluessel(), JSON.stringify(spieler.sticker)); } catch (e) {}
+  neueSticker.add(id);
+  speichern();
+  const s = STICKER.find(x => x.id === id);
+  setTimeout(() => {                                    // kleine Meldung unten
+    document.querySelector(".cromoToast")?.remove();
+    const t = document.createElement("div");
+    t.className = "cromoToast";
+    t.innerHTML = `<span class="gross">${s.bild}</span><span>¡Nuevo cromo! ${s.titel}<small>📒 Tippe hier fürs Album</small></span>`;
+    t.onclick = () => { t.remove(); if (!rundeLaeuft) zeige("screenAlbum"); };
+    document.body.appendChild(t);
+    SOUND.bling();
+    setTimeout(() => t.remove(), 4100);
+  }, verzoegerung);
+}
+const neueSticker = new Set();
+
+function albumZeigen() {
+  const n = spieler.sticker.length;
+  document.getElementById("albumZaehler").textContent = `${n} / ${STICKER.length}`;
+  document.getElementById("albumBalken").style.width = (n / STICKER.length * 100) + "%";
+  document.getElementById("albumGitter").innerHTML = STICKER.map((s, i) => hatSticker(s.id) ? `
+    <div class="cromo${neueSticker.has(s.id) ? " neu" : ""}" onclick="sprechen(['${s.ruf.replace(/'/g, "")}'])" title="Antippen zum Anhören">
+      <span class="nr">#${i + 1}</span><span class="land">${s.land}</span>
+      <div class="bild">${s.bild}</div>
+      <div class="titel2">${s.titel}</div>
+      <div class="ruf">${s.ruf}</div>
+      <div class="bedeutung">${s.bedeutung}</div>
+      <div class="fakt">${s.fakt}</div>
+    </div>` : `
+    <div class="cromo zu">
+      <span class="nr">#${i + 1}</span>
+      <div class="frage">?</div>
+      <div class="tipp">${s.tipp}</div>
+    </div>`).join("");
+  neueSticker.clear();
+}
+
+// =====================================================
 // TIMER
 // =====================================================
 let timerId = null, startZeit = 0, rundeLaeuft = false, zeitLimit = ZEIT;
@@ -2574,6 +2704,6 @@ setTimeout(() => {
 </script>
 
 <!-- Firebase-Verbindung (Login, Speichern, Rangliste) -->
-<script type="module" src="firebase.js?v=8"></script>
+<script type="module" src="firebase.js?v=9"></script>
 </body>
 </html>

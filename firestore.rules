@@ -36,7 +36,9 @@ service cloud.firestore {
       allow update: if request.auth != null
         && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['geld', 'zeit', 'fehler', 'gesamt', 'inventar', 'besitz', 'aktiv'])
+             .hasOnly(['geld', 'zeit', 'fehler', 'gesamt', 'inventar', 'besitz', 'aktiv', 'sticker'])
+        && (!('sticker' in request.resource.data)
+            || (request.resource.data.sticker is list && request.resource.data.sticker.size() <= 40))
         && request.resource.data.geld is int
         && request.resource.data.geld >= 0
         && request.resource.data.geld - resource.data.geld <= 250
