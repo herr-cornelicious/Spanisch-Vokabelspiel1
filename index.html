@@ -882,6 +882,15 @@ const NOMEN = {
     ["bilder/p_delante.jpg",   "delante de"],
     ["bilder/p_cerca.jpg",     "cerca|cerca de"]
   ],
+  // Verben: Pronomen + Infinitiv auf der Karte → konjugierte Form eintippen
+  "🔤 Clase 9 – Los verbos – Unidad 1 y 2": [
+    ["bilder/v_ser_yo.jpg",       "soy|yo soy"],
+    ["bilder/v_ser_tu.jpg",       "eres|tú eres"],
+    ["bilder/v_ser_el.jpg",       "es|él es|ella es|usted es"],
+    ["bilder/v_ser_nosotros.jpg", "somos|nosotros somos|nosotras somos"],
+    ["bilder/v_ser_vosotros.jpg", "sois|vosotros sois|vosotras sois"],
+    ["bilder/v_ser_ellos.jpg",    "son|ellos son|ellas son|ustedes son"]
+  ],
   "⚽ Curso 10 – UNIDAD 2 – Las actividades extraescolares": [
     ["bilder/ex_tenis.jpg",     "el tenis"],
     ["bilder/ex_judo.jpg",      "el judo"],
@@ -1143,6 +1152,7 @@ function modusAnzeigen() {
   document.getElementById("modusText").innerHTML =
     t === "alle" ? "🎰 Modo: <b>Todos los temas</b> (alle Themen)"
     : /preposicion/i.test(t) ? "🎰 Modo: <b>Preposiciones</b> (Präpositionen)"
+    : /verbo/i.test(t) ? "🎰 Modo: <b>Verbos</b> (konjugieren)"
     : KARTEN[t] && KARTEN[t].every(k => istText(k[0])) ? "🎰 Modo: <b>Vocabulario</b> (Deutsch → Español)"
     : "🎰 Modo: <b>Sustantivos</b> (Nomen)";
 }
