@@ -367,6 +367,20 @@
   @keyframes toastRein { from { transform: translate(-50%, 140%); } }
   @keyframes toastRaus { to { transform: translate(-50%, 160%); opacity: 0; } }
 
+  /* ============ KOLIBRI + ZAHLWORT-POPUP + ALBUM-ABSCHNITTE ============ */
+  .kolibri { position: fixed; left: 0; top: 0; width: 120px; z-index: 992; pointer-events: none; filter: drop-shadow(0 5px 6px #0006); }
+  .kolibri svg { width: 100%; display: block; overflow: visible; }
+  .kolibri .fluegel { transform-box: fill-box; transform-origin: 50% 100%; animation: schwirren .045s linear infinite alternate; }
+  @keyframes schwirren { from { transform: scaleY(1); } to { transform: scaleY(-.35); } }
+  .cromo .bild svg { width: 74px; height: 62px; }
+  .albumAbschnitt { color: #ffcc00; font-size: 1.1rem; margin: 6px 0 10px; }
+  .zahlFrage { font-size: 1.15rem; margin: 6px 0 12px; color: #fff; }
+  .zahlFrage b { color: #ffcc00; font-size: 1.5rem; }
+  #zahlEingabe { text-align: center; font-size: 1.2rem; margin-bottom: 12px; }
+  .zahlErgebnis { font-size: 1.1rem; font-weight: bold; margin: 4px 0 14px; min-height: 1.4em; }
+  .zahlErgebnis.ok { color: #4ade80; } .zahlErgebnis.nein { color: #ff8080; }
+  .linkKnopf { background: none; color: #aaa; text-decoration: underline; font-size: .95rem; padding: 4px; margin: 0; }
+
   /* ============ TON-KNOPF ============ */
   .tonKnopf {
     position: fixed; top: 10px; right: 10px; z-index: 1002; width: 50px; height: 50px; padding: 0;
@@ -751,6 +765,22 @@
     <button onclick="zeige('screenSpiel')">← Zurück zum Automaten</button>
   </div>
 
+  <!-- ===== POPUP: Zahlwort-Meilenstein ===== -->
+  <div class="popup" id="popupZahl">
+    <div class="popupbox">
+      <div style="font-size:3.4rem" id="zahlBild">💰</div>
+      <h2>¡Nuevo cromo!</h2>
+      <p>Du hast insgesamt <b id="zahlBetrag"></b> verdient!</p>
+      <div class="zahlFrage">Wie schreibt man <b id="zahlZahl"></b> auf Spanisch?<br>
+        <small>Beim ersten Versuch richtig: <b id="zahlBonus" style="font-size:1rem"></b> Bonus</small></div>
+      <input id="zahlEingabe" placeholder="..." autocomplete="off" onkeydown="if(event.key==='Enter'){ document.getElementById('zahlPruefenKnopf').style.display==='none' ? zahlWeiter() : zahlPruefen(); }">
+      <div class="zahlErgebnis" id="zahlErgebnis"></div>
+      <button id="zahlPruefenKnopf" onclick="zahlPruefen()">✔ Comprobar</button>
+      <button id="zahlNichtKnopf" class="linkKnopf" onclick="zahlPruefen(true)">No lo sé</button>
+      <button id="zahlWeiterKnopf" onclick="zahlWeiter()" style="display:none">Weiter ➜</button>
+    </div>
+  </div>
+
   <!-- ===== POPUP: alle Fehlerkarten ===== -->
   <div class="popup" id="popupAlleKarten" onclick="if (event.target === this) alleKartenSchliessen()">
     <div class="popupbox uebersicht">
@@ -914,6 +944,7 @@ function speichern() {                       // fasst schnelle Änderungen (z. B
   speicherTimer = setTimeout(jetztSpeichern, Math.max(0, letzteSpeicherung + 1150 - Date.now()));
 }
 function jetztSpeichern() {
+  clearTimeout(speicherTimer); speicherTimer = null;
   letzteSpeicherung = Date.now();
   const felder = {
     geld: spieler.geld, gesamt: spieler.gesamt, fehler: spieler.fehler,
@@ -985,7 +1016,7 @@ function spielerVorbereiten() {
 }
 function loginGeaendert(daten) {
   spieler = daten;
-  if (spieler) { spielerVorbereiten(); handZeigen(); designAnwenden(); itemleisteZeigen(); platz = null; letzteePlatzAbfrage = 0; platzAktualisieren(); }
+  if (spieler) { spielerVorbereiten(); handZeigen(); designAnwenden(); itemleisteZeigen(); platz = null; letzteePlatzAbfrage = 0; platzAktualisieren(); setTimeout(meilensteinePruefen, 2500); }
   zeige(spieler ? "screenSpiel" : "screenLogin");
 }
 
@@ -999,7 +1030,7 @@ function platzAktualisieren() {                     // höchstens alle 15 Sekund
   const warten = Math.max(0, letzteePlatzAbfrage + 15000 - Date.now());
   platzTimer = setTimeout(async () => {
     letzteePlatzAbfrage = Date.now();
-    try { platz = await FB.platz(spieler.gesamt || 0); anzeige(); }
+    try { platz = await FB.platz(spieler.gesamt || 0); anzeige(); rangStickerPruefen(platz); }
     catch (e) { console.warn("Platz:", e); }
   }, warten);
 }
@@ -1506,6 +1537,7 @@ const SOUND = {
   rumpeln: () => { rauschen(0.9, { vol: 0.35, filter: 90, q: 0.5 }); ton(45, 0.9, { vol: 0.3 }); },
   knall:   () => { rauschen(0.6, { vol: 0.5, filter: 200, bis: 60, q: 0.4 }); ton(70, 0.5, { vol: 0.35, bis: 30 }); },
   rakete:  () => { rauschen(2.2, { vol: 0.3, filter: 150, bis: 2500, q: 0.4 }); ton(80, 2, { typ: "sawtooth", vol: 0.06, bis: 400 }); },
+  summen:  () => { for (let k = 0; k < 6; k++) ton(260 + (k % 2) * 40, 0.28, { typ: "sawtooth", vol: 0.025, start: k * 0.27, bis: 300 - (k % 2) * 30 }); },
   bling:   () => [1568, 2093, 2637, 3136].forEach((f, i) => ton(f, 0.25, { vol: 0.06, start: i * 0.07 })),
   plopp:   () => ton(320, 0.12, { vol: 0.12, bis: 140 }),
   party:   () => {                                   // 4 Sekunden Club-Beat (128 bpm)
@@ -2036,10 +2068,7 @@ function pinataHerab() {
     SOUND.fanfare();
     emojiRegen(["🍬", "🍭", "🍫", "🪙", "🍬", "🪙"], 40, 32, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
     konfetti(70);
-    const vorher = spieler.geld;
-    spieler.geld += PINATA_BONUS; spieler.gesamt += PINATA_BONUS;
-    speichern(); geldHochzaehlen(vorher, spieler.geld); setTimeout(anzeige, 950);
-    bonusSchild("+" + geldText(PINATA_BONUS), "🪅 ¡Piñata rota!");
+    bonusGutschreiben(PINATA_BONUS, "🪅 ¡Piñata rota!");
     seil.remove();
   });
 }
@@ -2430,6 +2459,7 @@ function designGewinn(jackpot) {
 // =====================================================
 // STICKERALBUM (Cromos) – besondere Errungenschaften
 // =====================================================
+const KOLIBRI_SVG_KLEIN = `<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><path d="M52,34 C40,6 58,-4 76,8 C70,18 62,28 56,36 Z" fill="#7fd6c9" stroke="#2c6e66" stroke-width="2"/><path d="M30,44 C30,30 48,24 62,30 C76,36 78,50 66,56 C54,62 34,58 30,44 Z" fill="#1fa37a" stroke="#0e5a43" stroke-width="2"/><path d="M44,50 C50,58 60,58 66,54 C60,62 48,62 44,50 Z" fill="#d9f7ea"/><path d="M30,46 L8,58 L16,48 L4,46 L20,42 Z" fill="#127a5b"/><circle cx="70" cy="34" r="11" fill="#1fa37a" stroke="#0e5a43" stroke-width="2"/><path d="M76,40 C80,42 82,44 84,44 C80,46 76,46 72,44 Z" fill="#e6215e"/><circle cx="73" cy="31" r="2.6" fill="#111"/><path d="M80,33 L118,30 L80,36 Z" fill="#222"/></svg>`;
 const STICKER = [
   { id: "toro",     bild: "🐂",   titel: "El toro",            land: "España",     ruf: "¡Olé!",         bedeutung: "Bravo! / So ist's richtig!",
     fakt: "Große schwarze Stier-Figuren stehen an vielen Landstraßen in ganz Spanien.",              tipp: "2× seguidas todo correcto", fn: "stierLauf" },
@@ -2450,7 +2480,9 @@ const STICKER = [
   { id: "tango",    bild: "💃🕺", titel: "El tango",           land: "Argentina",  ruf: "¡Genial, che!", bedeutung: "Super, du! („che“ = typische Anrede)",
     fakt: "Der Tango stammt aus Buenos Aires. „Che“ sagt man in Argentinien statt „oye“.",          tipp: "Alle Fehler in den Freispielen bezahlen" },
   { id: "tortuga",  bild: "🐢",   titel: "La tortuga",         land: "Ecuador",    ruf: "¡Más rápido!",  bedeutung: "Schneller!",
-    fakt: "Die Riesenschildkröten der Galápagos-Inseln können über 100 Jahre alt werden.",          tipp: "Zeit abgelaufen 😉" }
+    fakt: "Die Riesenschildkröten der Galápagos-Inseln können über 100 Jahre alt werden.",          tipp: "Zeit abgelaufen 😉" },
+  { id: "colibri",  bild: KOLIBRI_SVG_KLEIN, titel: "El colibrí",    land: "México · Colombia", ruf: "¡Rapidísimo!", bedeutung: "Superschnell!",
+    fakt: "Kolibris schlagen bis zu 80-mal pro Sekunde mit den Flügeln – und können sogar rückwärts fliegen.", tipp: "Unter 10 Sekunden richtig (×2)" }
 ];
 const STICKER_ZU_FUNKTION = Object.fromEntries(STICKER.filter(s => s.fn).map(s => [s.fn, s.id]));
 
@@ -2465,6 +2497,7 @@ function stickerFreischalten(id, verzoegerung = 3600) {
   neueSticker.add(id);
   speichern();
   const s = STICKER.find(x => x.id === id);
+  if (verzoegerung === null || !s) return;              // ohne Meldung
   setTimeout(() => {                                    // kleine Meldung unten
     document.querySelector(".cromoToast")?.remove();
     const t = document.createElement("div");
@@ -2479,10 +2512,10 @@ function stickerFreischalten(id, verzoegerung = 3600) {
 const neueSticker = new Set();
 
 function albumZeigen() {
-  const n = spieler.sticker.length;
+  const n = spieler.sticker.filter(id => STICKER.some(s => s.id === id)).length;
   document.getElementById("albumZaehler").textContent = `${n} / ${STICKER.length}`;
   document.getElementById("albumBalken").style.width = (n / STICKER.length * 100) + "%";
-  document.getElementById("albumGitter").innerHTML = STICKER.map((s, i) => hatSticker(s.id) ? `
+  const karte = (s, i) => hatSticker(s.id) ? `
     <div class="cromo${neueSticker.has(s.id) ? " neu" : ""}" onclick="sprechen(['${s.ruf.replace(/'/g, "")}'])" title="Antippen zum Anhören">
       <span class="nr">#${i + 1}</span><span class="land">${s.land}</span>
       <div class="bild">${s.bild}</div>
@@ -2495,8 +2528,165 @@ function albumZeigen() {
       <span class="nr">#${i + 1}</span>
       <div class="frage">?</div>
       <div class="tipp">${s.tipp}</div>
-    </div>`).join("");
+    </div>`;
+  const gruppen = [["🌎 Países", s => !s.gruppe], ["🔢 Los números", s => s.gruppe === "zahlen"], ["🏆 El ranking", s => s.gruppe === "rang"]];
+  document.getElementById("albumGitter").innerHTML = gruppen.map(([titel, passt]) => {
+    const liste = STICKER.map((s, i) => [s, i]).filter(([s]) => passt(s));
+    const hat = liste.filter(([s]) => hatSticker(s.id)).length;
+    return `<h2 class="albumAbschnitt" style="grid-column:1/-1">${titel} <small style="color:#aaa">${hat} / ${liste.length}</small></h2>` +
+      liste.map(([s, i]) => karte(s, i)).join("");
+  }).join("");
   neueSticker.clear();
+}
+
+// =====================================================
+// KOLIBRI (Rapidísimo ×2)
+// =====================================================
+const KOLIBRI_SVG = `<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
+  <path class="fluegel" d="M52,34 C40,6 58,-4 76,8 C70,18 62,28 56,36 Z" fill="#7fd6c9" stroke="#2c6e66" stroke-width="2"/>
+  <path d="M30,44 C30,30 48,24 62,30 C76,36 78,50 66,56 C54,62 34,58 30,44 Z" fill="#1fa37a" stroke="#0e5a43" stroke-width="2"/>
+  <path d="M44,50 C50,58 60,58 66,54 C60,62 48,62 44,50 Z" fill="#d9f7ea"/>
+  <path d="M30,46 L8,58 L16,48 L4,46 L20,42 Z" fill="#127a5b" stroke="#0e5a43" stroke-width="1.5"/>
+  <circle cx="70" cy="34" r="11" fill="#1fa37a" stroke="#0e5a43" stroke-width="2"/>
+  <path d="M76,40 C80,42 82,44 84,44 C80,46 76,46 72,44 Z" fill="#e6215e"/>
+  <circle cx="73" cy="31" r="2.6" fill="#111"/><circle cx="74" cy="30" r=".9" fill="#fff"/>
+  <path d="M80,33 L118,30 L80,36 Z" fill="#222"/>
+  <path class="fluegel" d="M56,34 C50,10 66,2 82,12 C76,22 66,30 60,36 Z" fill="#a8ece1" stroke="#2c6e66" stroke-width="2" opacity=".9"/>
+</svg>`;
+function kolibriFlug() {
+  SOUND.summen();
+  stickerFreischalten("colibri", 1900);
+  const w = [0, 1, 2].map(i => document.getElementById("walze" + i).getBoundingClientRect());
+  const k = document.createElement("div");
+  k.className = "kolibri"; k.innerHTML = KOLIBRI_SVG;
+  document.body.appendChild(k);
+  const y = w[0].top - 40;
+  const bilder = [{ transform: `translate(-130px, ${y + 60}px)` }];
+  w.forEach((r, i) => {                       // schwirrt im Zickzack über jede Walze und hält kurz an
+    const x = r.left + r.width / 2 - 60;
+    bilder.push({ transform: `translate(${x}px, ${y - 30 + (i % 2) * 50}px) rotate(${i % 2 ? 8 : -8}deg)`, offset: .14 + i * .24 });
+    bilder.push({ transform: `translate(${x + 6}px, ${y - 24 + (i % 2) * 50}px)`, offset: .24 + i * .24 });
+  });
+  bilder.push({ transform: `translate(${innerWidth + 40}px, ${y - 90}px) rotate(-12deg)` });
+  k.animate(bilder, { duration: 1700, easing: "ease-in-out", fill: "forwards" });
+  const spur = setInterval(() => {
+    const r = k.getBoundingClientRect();
+    emojiRegen(["✨"], 1, 16, { x: r.left + 20, y: r.top + 50 });
+  }, 90);
+  setTimeout(() => { clearInterval(spur); k.remove(); }, 1800);
+}
+
+// =====================================================
+// MEILENSTEINE (Zahlwort) + RANGLISTEN-STICKER
+// =====================================================
+// Bonus beim ersten richtigen Schreiben (höchstens 250 $, weil die Datenbank pro Speichern nicht mehr erlaubt)
+const MEILENSTEINE = [
+  { id: "m500",    betrag: 500,    wort: "quinientos",         bild: "🪙", bonus: 50,  fakt: "Achtung: quinientos – nicht „cincocientos“!" },
+  { id: "m1000",   betrag: 1000,   wort: "mil",                bild: "💵", bonus: 100, fakt: "Man sagt nur „mil“ – ohne „un“ davor." },
+  { id: "m2500",   betrag: 2500,   wort: "dos mil quinientos", bild: "💰", bonus: 150, fakt: "Tausender und Hunderter stehen einfach hintereinander." },
+  { id: "m5000",   betrag: 5000,   wort: "cinco mil",          bild: "🧰", bonus: 200, fakt: "„mil“ bleibt gleich – es heißt nie „cinco miles“." },
+  { id: "m10000",  betrag: 10000,  wort: "diez mil",           bild: "🥇", bonus: 250, fakt: "10.000 = diez mil. Im Spanischen trennt ein Punkt die Tausender." },
+  { id: "m25000",  betrag: 25000,  wort: "veinticinco mil",    bild: "💎", bonus: 250, fakt: "„veinticinco“ schreibt man in einem Wort." },
+  { id: "m50000",  betrag: 50000,  wort: "cincuenta mil",      bild: "👑", bonus: 250, fakt: "cincuenta = 50 – nicht verwechseln mit quince (15)!" },
+  { id: "m100000", betrag: 100000, wort: "cien mil",           bild: "🏰", bonus: 250, fakt: "100.000 = cien mil – nicht „ciento mil“." }
+];
+const RANG_STICKER = [
+  { id: "top10",   grenze: 10, bild: "🎖️", titel: "Entre los diez mejores", ruf: "¡Top 10!",            bedeutung: "Unter den besten Zehn",
+    fakt: "„mejor“ = besser, „los mejores“ = die Besten." },
+  { id: "tercero", grenze: 3,  bild: "🥉", titel: "El tercer puesto",      ruf: "¡Tercero!",           bedeutung: "Platz 3",
+    fakt: "Vor einem männlichen Nomen wird „tercero“ zu „tercer“: el tercer puesto." },
+  { id: "segundo", grenze: 2,  bild: "🥈", titel: "El segundo puesto",     ruf: "¡Segundo!",           bedeutung: "Platz 2",
+    fakt: "segundo heißt auch „Sekunde“ – un segundo, por favor." },
+  { id: "primero", grenze: 1,  bild: "🥇👑", titel: "El primer puesto",    ruf: "¡Campeón! ¡Campeona!", bedeutung: "Platz 1 – Sieger/in!",
+    fakt: "Vor einem männlichen Nomen wird „primero“ zu „primer“: el primer puesto." }
+];
+// Sticker-Einträge für das Album ergänzen
+MEILENSTEINE.forEach(m => STICKER.push({
+  id: m.id, gruppe: "zahlen", bild: m.bild, titel: m.betrag.toLocaleString("de-DE") + " $", land: "Números",
+  ruf: m.wort, bedeutung: m.betrag.toLocaleString("de-DE"), fakt: m.fakt,
+  tipp: m.betrag.toLocaleString("de-DE") + " $ insgesamt verdienen" }));
+RANG_STICKER.forEach(r => STICKER.push({
+  id: r.id, gruppe: "rang", bild: r.bild, titel: r.titel, land: "Ranking", ruf: r.ruf, bedeutung: r.bedeutung, fakt: r.fakt,
+  tipp: r.grenze === 10 ? "In die Top 10 der Rangliste kommen" : `Platz ${r.grenze} in der Rangliste erreichen` }));
+
+// Meilensteine prüfen (nach jedem Gewinn und beim Einloggen)
+const zahlWarteschlange = [];
+function meilensteinePruefen() {
+  if (!spieler) return;
+  MEILENSTEINE.forEach(m => {
+    if (spieler.gesamt >= m.betrag && !hatSticker(m.id) && !zahlWarteschlange.includes(m)) {
+      stickerFreischalten(m.id, null);        // Sticker sofort ins Album (Hinweis kommt über das Popup)
+      zahlWarteschlange.push(m);
+    }
+  });
+  if (zahlWarteschlange.length && !document.getElementById("popupZahl").classList.contains("zeigen")) setTimeout(zahlFrageZeigen, 1800);
+}
+let aktuelleZahl = null;
+function zahlFrageZeigen() {
+  if (rundeLaeuft) { setTimeout(zahlFrageZeigen, 2000); return; }       // erst nach der Runde
+  aktuelleZahl = zahlWarteschlange.shift();
+  if (!aktuelleZahl) return;
+  const m = aktuelleZahl;
+  document.getElementById("zahlBild").textContent = m.bild;
+  document.getElementById("zahlBetrag").textContent = geldText(m.betrag);
+  document.getElementById("zahlZahl").textContent = m.betrag.toLocaleString("de-DE");
+  document.getElementById("zahlBonus").textContent = geldText(m.bonus);
+  const e = document.getElementById("zahlEingabe");
+  e.value = ""; e.disabled = false;
+  document.getElementById("zahlErgebnis").textContent = ""; document.getElementById("zahlErgebnis").className = "zahlErgebnis";
+  document.getElementById("zahlPruefenKnopf").style.display = "";
+  document.getElementById("zahlNichtKnopf").style.display = "";
+  document.getElementById("zahlWeiterKnopf").style.display = "none";
+  document.getElementById("popupZahl").classList.add("zeigen");
+  SOUND.fanfare(); konfetti(50);
+  setTimeout(() => e.focus(), 300);
+}
+function zahlPruefen(aufgegeben = false) {
+  const m = aktuelleZahl; if (!m) return;
+  const e = document.getElementById("zahlEingabe"), erg = document.getElementById("zahlErgebnis");
+  const richtig = !aufgegeben && ohneAkzente(sauber(e.value)) === ohneAkzente(sauber(m.wort));
+  e.disabled = true;
+  if (richtig) {
+    erg.className = "zahlErgebnis ok";
+    erg.textContent = `✔ ¡Correcto! ${m.wort} – Bonus +${geldText(m.bonus)}`;
+    bonusGutschreiben(m.bonus, null);         // Bonus steht schon im Fenster
+  } else {
+    erg.className = "zahlErgebnis nein";
+    erg.textContent = `Richtig ist: ${m.wort}`;
+    SOUND.falsch();
+  }
+  sprechen([m.wort]);
+  document.getElementById("zahlPruefenKnopf").style.display = "none";
+  document.getElementById("zahlNichtKnopf").style.display = "none";
+  document.getElementById("zahlWeiterKnopf").style.display = "";
+  document.getElementById("zahlWeiterKnopf").textContent = zahlWarteschlange.length ? "Weiter ➜" : "📒 Zum Album";
+  setTimeout(() => document.getElementById("zahlWeiterKnopf").focus(), 50);   // Enter = weiter
+}
+function zahlWeiter() {
+  document.getElementById("popupZahl").classList.remove("zeigen");
+  aktuelleZahl = null;
+  if (zahlWarteschlange.length) setTimeout(zahlFrageZeigen, 400);
+  else zeige("screenAlbum");
+}
+
+// Ranglisten-Sticker (wird aufgerufen, wenn der Platz neu berechnet wurde)
+function rangStickerPruefen(p) {
+  if (!p) return;
+  RANG_STICKER.forEach((r, i) => { if (p <= r.grenze) stickerFreischalten(r.id, 1500 + i * 4500); });
+}
+
+// Bonus gutschreiben – immer als eigene Speicherung, damit die Datenbank-Grenze (250 $) nicht überschritten wird
+function bonusGutschreiben(betrag, text) {
+  (function versuch() {
+    if (speicherTimer || Date.now() - letzteSpeicherung < 1250) { setTimeout(versuch, 400); return; }
+    const vorher = spieler.geld;
+    spieler.geld += betrag; spieler.gesamt += betrag;
+    jetztSpeichern();
+    geldHochzaehlen(vorher, spieler.geld); setTimeout(anzeige, 950);
+    if (text) bonusSchild("+" + geldText(betrag), text);
+    muenzenRegen(15);
+    setTimeout(meilensteinePruefen, 1500);
+  })();
 }
 
 // =====================================================
@@ -2624,7 +2814,7 @@ function pruefen() {
   // Effekte
   if (gewinn > 0) {
     if (faktor === 2) {
-      muenzenRegen(45); automatBlitz(); bonusSchild("x2!", "¡Rapidísimo!");
+      muenzenRegen(45); automatBlitz(); bonusSchild("x2!", "¡Rapidísimo!"); setTimeout(kolibriFlug, 250);
     } else if (faktor === 1.5) {
       muenzenRegen(20); bonusSchild("x1,5!", "¡Muy rápido!");
     } else if (jackpot) {
@@ -2643,7 +2833,7 @@ function pruefen() {
   spieler.geld += gewinn;
   spieler.gesamt += gewinn;
   speichern();
-  if (gewinn > 0) { geldHochzaehlen(vorher, spieler.geld); setTimeout(anzeige, 950); setTimeout(platzAktualisieren, 2000); } else anzeige();
+  if (gewinn > 0) { geldHochzaehlen(vorher, spieler.geld); setTimeout(anzeige, 950); setTimeout(platzAktualisieren, 2000); setTimeout(meilensteinePruefen, 2600); } else anzeige();
   if (freispiele && bezahlteKarten.length && !offeneFehler().length) {
     handFaechern(handZeigen);                // Hand leer → Karten fliegen als Fächer davon
   } else {
