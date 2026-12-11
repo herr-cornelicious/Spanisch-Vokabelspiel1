@@ -937,6 +937,28 @@ const NOMEN = {
     ["bilder/ex_natacion.jpg",  "la natación"]
   ],
   // Textkarten: "text:" + deutsches Wort → auf der Walze erscheint eine Karte mit dem Wort
+  "🚲 Curso 10 – Actividades en el tiempo libre": [
+    ["bilder/tl_perro.jpg",        "pasear|sacar"],
+    ["bilder/tl_pizza.jpg",        "comer"],
+    ["bilder/tl_internet.jpg",     "navegar|chatear"],
+    ["bilder/tl_camping.jpg",      "hacer"],
+    ["bilder/tl_sol.jpg",          "tomar"],
+    ["bilder/tl_senderismo.jpg",   "hacer"],
+    ["bilder/tl_futbol.jpg",       "jugar"],
+    ["bilder/tl_bici_montana.jpg", "hacer"],
+    ["bilder/tl_exposicion.jpg",   "ir"],
+    ["bilder/tl_patinar.jpg",      "patinar"],
+    ["bilder/tl_manualidades.jpg", "hacer"],
+    ["bilder/tl_compras.jpg",      "ir"],
+    ["bilder/tl_escalar.jpg",      "escalar"],
+    ["bilder/tl_piragua.jpg",      "ir|montar"],
+    ["bilder/tl_tren.jpg",         "ir"],
+    ["bilder/tl_autobus.jpg",      "ir"],
+    ["bilder/tl_metro.jpg",        "ir"],
+    ["bilder/tl_coche.jpg",        "ir"],
+    ["bilder/tl_pie.jpg",          "ir"],
+    ["bilder/tl_bicicleta.jpg",    "ir|montar"]
+  ],
   "🌍 Curso Q1 – España multicultural": [
     ["text:die Bevölkerung",            "la población"],
     ["text:der/die Einwohner/-in",      "el habitante|la habitante"],
@@ -1190,6 +1212,7 @@ function modusAnzeigen() {
     t === "alle" ? "🎰 Modo: <b>Todos los temas</b> (alle Themen)"
     : /preposicion/i.test(t) ? "🎰 Modo: <b>Preposiciones</b> (Präpositionen)"
     : /verbo/i.test(t) ? "🎰 Modo: <b>Verbos</b> (konjugieren)"
+    : /tiempo libre/i.test(t) ? "🎰 Modo: <b>Verbos</b> (Infinitiv ergänzen)"
     : KARTEN[t] && KARTEN[t].every(k => istText(k[0])) ? "🎰 Modo: <b>Vocabulario</b> (Deutsch → Español)"
     : "🎰 Modo: <b>Sustantivos</b> (Nomen)";
 }
