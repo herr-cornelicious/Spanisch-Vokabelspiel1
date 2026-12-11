@@ -67,7 +67,7 @@ window.FB = {
       name: d.name, geld: d.geld,
       gesamt: typeof d.gesamt === "number" ? d.gesamt : d.geld,
       fehler: d.fehler || [], inventar: d.inventar || {}, besitz: d.besitz || [], aktiv: d.aktiv || {},
-      sticker: d.sticker || []
+      sticker: d.sticker || [], erfolge: d.erfolge || {}
     };
   },
 

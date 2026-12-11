@@ -332,6 +332,82 @@
   @keyframes trotten { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-12px) rotate(4deg); } }
   .fliegendesEmoji { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; font-size: 30px; line-height: 1; }
 
+
+  /* ============ LEGENDÄRE SKINS (Künstler:innen) ============ */
+  .automat.d-miro:not(.gratis), .automat.d-picasso:not(.gratis), .automat.d-frida:not(.gratis), .automat.d-dali:not(.gratis) { overflow: hidden; }
+  /* Miró: Creme, Primärfarben, schwarze Linien */
+  .automat.d-miro:not(.gratis) {
+    background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27320%27%20height%3D%27260%27%20viewBox%3D%270%200%20320%20260%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23111%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M10%2060%20C60%2010%20110%20110%20170%2050%20S260%2020%20310%2070%27/%3E%3Cpath%20d%3D%27M20%20230%20C70%20190%20120%20250%20180%20210%20S270%20190%20300%20240%27/%3E%3Cpath%20d%3D%27M250%20120%20l14%2014%20M264%20120%20l-14%2014%20M257%20116%20v22%20M246%20127%20h22%27/%3E%3Cpath%20d%3D%27M40%20140%20l12%2012%20M52%20140%20l-12%2012%20M46%20136%20v20%27/%3E%3C/g%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%27150%27%20r%3D%2710%27%20fill%3D%27%23e63946%27/%3E%3Ccircle%20cx%3D%27290%27%20cy%3D%27160%27%20r%3D%277%27%20fill%3D%27%23111%27/%3E%3Ccircle%20cx%3D%2770%27%20cy%3D%2795%27%20r%3D%276%27%20fill%3D%27%231d4ed8%27/%3E%3C/svg%3E") 0 0 / 320px 260px, radial-gradient(circle at 92% 8%, #facc15 0 18px, transparent 19px),
+      radial-gradient(circle at 6% 88%, #e63946 0 22px, transparent 23px), #f6efdc;
+    box-shadow: 0 0 25px #facc1566, inset 0 0 0 5px #111; }
+  .automat.d-miro:not(.gratis) .titel { color: #111; font-family: "Comic Sans MS", "Chalkboard SE", cursive; letter-spacing: 1px; }
+  .automat.d-miro:not(.gratis) .walze { border: 3px solid #111; }
+  .automat.d-miro:not(.gratis) .timer { background: #111; }
+  .automat.d-miro:not(.gratis) .deko span { animation: miroDreh 6s ease-in-out infinite alternate; }
+  @keyframes miroDreh { from { transform: rotate(-12deg); } to { transform: rotate(12deg) scale(1.1); } }
+  /* Picasso: kantige Flächen in Blau und Ocker */
+  .automat.d-picasso:not(.gratis) {
+    background: linear-gradient(115deg, #1e3a5f 0 18%, transparent 18%), linear-gradient(245deg, #6b4423 0 14%, transparent 14%), linear-gradient(62deg, transparent 0 58%, #d9a441cc 58% 66%, transparent 66%), linear-gradient(150deg, transparent 0 70%, #8a8f99cc 70% 80%, transparent 80%), conic-gradient(from 25deg at 38% 58%, #2c4a7a 0 18%, #d9a441 0 31%, #8a8f99 0 44%, #3b5f8f 0 60%, #e0c07a 0 74%, #5a3a22 0 86%, #24406b 0);
+    box-shadow: 0 0 25px #d9a44166, inset 0 0 0 5px #1b1b1b; border-radius: 6px; }
+  .automat.d-picasso:not(.gratis) .titel { background: #1e3a5f; color: #f3e6c4; letter-spacing: 4px; padding: 3px 0;
+    clip-path: polygon(3% 0, 100% 8%, 96% 100%, 0 88%); position: relative; z-index: 1; }
+  .automat.d-picasso:not(.gratis) .walze { border-radius: 2px; border: 3px solid #1b1b1b; }
+  .automat.d-picasso:not(.gratis) .walze:nth-child(1) { transform: rotate(-1.5deg); }
+  .automat.d-picasso:not(.gratis) .walze:nth-child(3) { transform: rotate(1.5deg); }
+  .automat.d-picasso:not(.gratis) .deko span { filter: sepia(.5) saturate(.7); }
+  .automat.kubisch .walze { animation: kubus 1.3s ease-in-out; }
+  .automat.kubisch .walze:nth-child(2) { animation-delay: .12s; }
+  .automat.kubisch .walze:nth-child(3) { animation-delay: .24s; }
+  @keyframes kubus {
+    25% { transform: rotate(-9deg) skewX(12deg) scale(.92); clip-path: polygon(0 8%, 92% 0, 100% 86%, 8% 100%); }
+    55% { transform: rotate(7deg) skewY(-8deg) scale(1.05); clip-path: polygon(10% 0, 100% 12%, 88% 100%, 0 90%); }
+    100% { transform: none; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); } }
+  /* Frida Kahlo: Casa Azul, Blüten, Fliesen */
+  .automat.d-frida:not(.gratis) {
+    background: repeating-conic-gradient(from 45deg, #f4f1e8 0 25%, #1f5fbf 0 50%) left bottom / 24px 24px repeat-x, radial-gradient(circle at 15% 10%, #3b5fd1 0, transparent 40%), linear-gradient(#2441b8, #162f8f);
+    padding-bottom: 32px; box-shadow: 0 0 25px #ff4fa366, inset 0 0 0 5px #e9b10a; }
+  .automat.d-frida:not(.gratis) .titel { background: #c1121f; color: #ffd23f; border-radius: 10px; padding: 3px 0;
+    box-shadow: 0 3px 0 #7a0a13; text-shadow: 0 1px 2px #0008; position: relative; z-index: 1; }
+  .automat.d-frida:not(.gratis) .titel, .automat.d-picasso:not(.gratis) .titel { margin-left: 12%; margin-right: 12%; }
+  .automat.d-frida:not(.gratis) .loesung { color: #fff3c4; }
+  .automat.d-frida:not(.gratis) .deko span { animation: wiegen 2.4s ease-in-out infinite alternate; }
+  @keyframes wiegen { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+  .bluete { position: fixed; top: -50px; z-index: 990; pointer-events: none; line-height: 1; }
+  /* Dalí: Wüstenhimmel, schwebende Eier, alles wabert */
+  .automat.d-dali:not(.gratis) {
+    background: linear-gradient(100deg, transparent 0 62%, #0000001f 62% 64%, transparent 64%) , linear-gradient(#2a9d8f 0%, #9fd8cb 40%, #f6dfa0 57%, #e9c46a 58%, #d79a4b 80%, #b8742f 100%);
+    box-shadow: 0 0 25px #e9c46a88, inset 0 0 0 5px #7a4a1d; }
+  .automat.d-dali:not(.gratis) .titel { color: #4a2a0a; font-family: Georgia, "Times New Roman", serif; font-style: italic;
+    text-shadow: 0 1px 0 #fff8, 0 0 8px #fff6; }
+  .automat.d-dali:not(.gratis) .deko span { animation: schweben 3s ease-in-out infinite alternate; }
+  @keyframes schweben { from { transform: translateY(0); } to { transform: translateY(-12px) rotate(6deg); } }
+  .automat.d-dali:not(.gratis) .walze.dreht { animation: waber .55s ease-in-out infinite alternate; }
+  @keyframes waber { to { border-radius: 30px 12px 44px 16px / 16px 30px 12px 48px; transform: skewX(-3deg) scaleY(1.04); } }
+  .automat.d-dali.schmelzen:not(.gratis) { animation: schmelzen 1.8s ease-in-out; }
+  .automat.d-dali.schmelzen:not(.gratis) .walze { animation: tropfen 1.8s ease-in-out; }
+  @keyframes schmelzen {
+    30% { transform: skewX(-6deg) scaleY(1.05); border-radius: 22px 60px 30px 90px / 22px 30px 80px 50px; }
+    60% { transform: skewX(5deg) scaleY(.96); border-radius: 60px 22px 90px 30px / 30px 22px 50px 80px; } }
+  @keyframes tropfen { 40% { border-radius: 12px 12px 50px 20px / 12px 12px 70px 30px; transform: scaleY(1.08) translateY(6px); } }
+
+  /* Shop: Legendarios */
+  .ware.legendaer { border-color: #b8860b; background: linear-gradient(#1d1708, #151515 40%); }
+  .ware.legendaer.gesperrt .vorschau { filter: grayscale(.85) brightness(.6); }
+  .ware .fortschritt { height: 8px; background: #333; border-radius: 5px; overflow: hidden; margin: 4px 0 2px; }
+  .ware .fortschritt div { height: 100%; background: linear-gradient(90deg, #b8860b, #ffd700); }
+  .ware .bedingung { font-size: .78rem; color: #ffcc00; }
+  .ware .infoKnopf { margin-top: 6px; background: #333; color: #fff; font-size: .8rem; padding: 6px; }
+  .legPopup { position: fixed; inset: 0; background: #000c; z-index: 2000; display: flex; align-items: center; justify-content: center; }
+  .legKarte { width: min(380px, 92vw); background: #fff8e7; color: #222; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 0 40px #ffd70088; animation: einfliegen .6s cubic-bezier(.2,1.4,.4,1); text-align: center; }
+  .legKarte .band { height: 90px; display: flex; align-items: center; justify-content: center; font-size: 2.6rem; }
+  .legKarte .inhalt { padding: 14px 18px 18px; }
+  .legKarte h2 { margin: 0 0 4px; color: #8a5a00; }
+  .legKarte .wer { font-weight: bold; font-size: 1.15rem; margin-bottom: 8px; }
+  .legKarte .es { font-size: 1.02rem; line-height: 1.45; background: #fff; border-radius: 10px; padding: 10px; border: 2px dashed #e0c07a; }
+  .legKarte .preisInfo { margin: 10px 0; font-size: .9rem; color: #555; }
+  .legKarte button { margin: 4px 0 0; }
+
   /* ============ STICKERALBUM ============ */
   #screenAlbum { max-width: 760px; margin: 0 auto; }
   .albumKopf { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 6px; }
@@ -750,6 +826,8 @@
     <div class="shopListe" id="shopHilfen"></div>
     <h2 class="shopAbschnitt">🎰 Automaten-Designs</h2>
     <div class="shopListe" id="shopDesigns"></div>
+    <h2 class="shopAbschnitt">🖼️ Legendarios – El Museo <small style="color:#aaa;font-size:.8rem">(erst freispielen, dann kaufen)</small></h2>
+    <div class="shopListe" id="shopLegendarios"></div>
     <h2 class="shopAbschnitt">🏅 Abzeichen</h2>
     <div class="shopListe" id="shopAbzeichen"></div>
     <p class="klein" style="margin:16px 0">Die Rangliste zählt dein <b>insgesamt verdientes</b> Geld – Einkaufen kostet dich also keinen Platz.</p>
@@ -1019,10 +1097,12 @@ function jetztSpeichern() {
     inventar: spieler.inventar, besitz: spieler.besitz, aktiv: spieler.aktiv
   };
   if (spieler.sticker && spieler.sticker.length) felder.sticker = spieler.sticker;
+  if (spieler.erfolge && Object.keys(spieler.erfolge).length) felder.erfolge = spieler.erfolge;
   FB.speichere(felder).catch(async fehler => {
-    // Falls die Firebase-Regeln Sticker noch nicht erlauben: ohne Sticker nochmal speichern
-    if (felder.sticker && fehler && fehler.code === "permission-denied") {
-      delete felder.sticker;
+    // Falls die Firebase-Regeln Erfolge/Sticker noch nicht erlauben: ohne diese Felder nochmal speichern
+    for (const feld of ["erfolge", "sticker"]) {
+      if (!(felder[feld] && fehler && fehler.code === "permission-denied")) continue;
+      delete felder[feld];
       try { await FB.speichere(felder); return; } catch (f2) { fehler = f2; }
     }
     console.warn("Speichern fehlgeschlagen:", fehler);
@@ -1081,6 +1161,10 @@ function spielerVorbereiten() {
   spieler.inventar = spieler.inventar || {};
   spieler.besitz = spieler.besitz || [];
   spieler.aktiv = spieler.aktiv || {};
+  // Fortschritt für die legendären Skins: Server + Sicherung auf diesem Gerät (jeweils der höhere Wert)
+  const lokal = erfolgeLokal(), server = spieler.erfolge || {};
+  spieler.erfolge = {};
+  ERFOLG_ARTEN.forEach(k => { const v = Math.max(server[k] || 0, lokal[k] || 0); if (v) spieler.erfolge[k] = v; });
 }
 function loginGeaendert(daten) {
   spieler = daten;
@@ -1836,6 +1920,7 @@ function serieAnzeigen() {
 }
 function serieWeiter() {
   serie++;
+  erfolgMax("serie", serie);
   serieAnzeigen();
   if (serie >= 2) setTimeout(() => serienAnimation(serie), 1500);   // 2× Stier, 3× Lama, 4× Paella …
   if (serie >= 3) flammenAn();
@@ -2290,7 +2375,28 @@ const SHOP = {
     { id: "albiceleste", name: "🇦🇷 La Albiceleste", preis: 2000, text: "Beim Jackpot: der Pokal 🏆",
       vorschau: "repeating-linear-gradient(90deg, #75aadb 0 18px, #fff 18px 36px)" },
     { id: "millonario", name: "💎 Millonario", preis: 5000, text: "Bling-Bling – und kleine Nilpferde 🦛",
-      vorschau: "linear-gradient(135deg, #8a6a00, #ffe27a 25%, #b8860b 45%, #fff2b3 60%, #a87900 80%, #ffd700)" }
+      vorschau: "linear-gradient(135deg, #8a6a00, #ffe27a 25%, #b8860b 45%, #fff2b3 60%, #a87900 80%, #ffd700)" },
+    // ---- Legendäre Skins: erst durch Leistung freischalten, dann kaufen ----
+    { id: "miro", name: "🌙 Joan Miró", untertitel: "El Soñador", preis: 4000, legendar: true,
+      erfolg: "pista", ziel: 100, bedingung: "100 richtige Antworten ohne Pista",
+      text: "Beim Gewinn: Farbkleckse, Sterne und Monde", band: "✶ 🌙 ● ✶",
+      vorschau: "radial-gradient(circle at 20% 40%, #e63946 0 9px, transparent 10px), radial-gradient(circle at 75% 30%, #facc15 0 11px, transparent 12px), radial-gradient(circle at 55% 70%, #1d4ed8 0 8px, transparent 9px), #f6efdc",
+      info: "Joan Miró nació en Barcelona en 1893. Pinta estrellas, lunas y pájaros con colores muy alegres: rojo, azul y amarillo." },
+    { id: "dali", name: "🥚 Salvador Dalí", untertitel: "El Surrealista", preis: 8765, legendar: true,
+      erfolg: "schnell", ziel: 30, bedingung: "30 richtige Antworten in unter 5 Sekunden",
+      text: "Beim Gewinn: Der Automat schmilzt, Eier fliegen", band: "🥚 ☁️ 🥚",
+      vorschau: "linear-gradient(#2a9d8f, #9fd8cb 45%, #e9c46a 55%, #b8742f)",
+      info: "Salvador Dalí nació en Figueres (Cataluña) en 1904. Es el pintor más famoso del surrealismo: pinta sueños muy raros." },
+    { id: "frida", name: "🌺 Frida Kahlo", untertitel: "La Pintora", preis: 10000, legendar: true,
+      erfolg: "freispiele", ziel: 5, bedingung: "5× die Freispiele komplett bezahlen",
+      text: "Beim Gewinn: Es regnet Blüten 🌺", band: "🌺 🦜 🌼",
+      vorschau: "repeating-conic-gradient(from 45deg, #f4f1e8 0 25%, #1f5fbf 0 50%) left bottom / 14px 14px repeat-x, linear-gradient(#2441b8, #162f8f)",
+      info: "Frida Kahlo nació en 1907 en Coyoacán, México. Vive en la Casa Azul. Pinta muchos cuadros de sí misma con flores y animales." },
+    { id: "picasso", name: "🔷 Pablo Picasso", untertitel: "El Cubista", preis: 10000, legendar: true,
+      erfolg: "serie", ziel: 15, bedingung: "Eine Serie von 15× seguidas",
+      text: "Beim Gewinn: Die Walzen zerfallen in Würfel", band: "🔷 🎸 🔶",
+      vorschau: "conic-gradient(from 25deg at 40% 60%, #2c4a7a 0 18%, #d9a441 0 31%, #8a8f99 0 44%, #3b5f8f 0 60%, #e0c07a 0 74%, #5a3a22 0 86%, #24406b 0)",
+      info: "Pablo Picasso nació en Málaga en 1881. Con Georges Braque inventa el cubismo: pinta las cosas con formas geométricas." }
   ],
   abzeichen: [
     { id: "lama",   icon: "🦙", name: "Llama",   preis: 100 },
@@ -2315,6 +2421,7 @@ function kaufeOderNutze(art, id) {          // art: "design" oder "abzeichen"
   const liste = art === "design" ? SHOP.designs : SHOP.abzeichen;
   const w = liste.find(x => x.id === id);
   const besitzt = w.preis === 0 || spieler.besitz.includes(id);
+  if (!besitzt && w.legendar && !legendarFrei(w)) return;
   if (!besitzt) {
     if (spieler.geld < w.preis) { alert("Dafür reicht dein Geld noch nicht. 😉"); return; }
     spieler.geld -= w.preis;
@@ -2341,13 +2448,28 @@ function shopZeigen() {
       <div class="wtext">${w.text}</div><div class="anzahl">Du hast: ${n} / ${MAX_ITEMS}</div>
       ${knopf(voll ? "Voll" : "Kaufen · " + geldText(w.preis), `kaufeHilfe('${w.id}')`, voll || spieler.geld < w.preis)}</div>`;
   }).join("");
-  document.getElementById("shopDesigns").innerHTML = SHOP.designs.map(w => {
+  document.getElementById("shopDesigns").innerHTML = SHOP.designs.filter(w => !w.legendar).map(w => {
     const besitzt = w.preis === 0 || spieler.besitz.includes(w.id);
     const aktiv = (spieler.aktiv.design || "clasico") === w.id;
     const text = aktiv ? "✔ Aktiv" : besitzt ? "Benutzen" : "Kaufen · " + geldText(w.preis);
     return `<div class="ware${aktiv ? " aktiv" : ""}"><div class="vorschau" style="background:${w.vorschau}"></div>
       <div class="wname">${w.name}</div>${w.text ? `<div class="wtext">${w.text}</div>` : ""}
       ${knopf(text, `kaufeOderNutze('design','${w.id}')`, aktiv || (!besitzt && spieler.geld < w.preis))}</div>`;
+  }).join("");
+  document.getElementById("shopLegendarios").innerHTML = SHOP.designs.filter(w => w.legendar).map(w => {
+    const besitzt = spieler.besitz.includes(w.id), frei = legendarFrei(w);
+    const aktiv = spieler.aktiv.design === w.id;
+    const stand = Math.min(w.ziel, erfolgWert(w.erfolg));
+    const text = aktiv ? "✔ Aktiv" : besitzt ? "Benutzen" : frei ? "Kaufen · " + geldText(w.preis) : "🔒 " + geldText(w.preis);
+    return `<div class="ware legendaer${aktiv ? " aktiv" : ""}${frei || besitzt ? "" : " gesperrt"}">
+      <div class="vorschau" style="background:${w.vorschau}"></div>
+      <div class="wname">${w.name}<br><small style="color:#e0c07a">${w.untertitel}</small></div>
+      <div class="wtext">${w.text}</div>
+      ${besitzt ? "" : `<div class="bedingung">${frei ? "✔ Freigespielt!" : "🎯 " + w.bedingung}</div>
+        <div class="fortschritt"><div style="width:${stand / w.ziel * 100}%"></div></div>
+        <div class="bedingung">${stand} / ${w.ziel}</div>`}
+      ${knopf(text, `kaufeOderNutze('design','${w.id}')`, aktiv || (!besitzt && (!frei || spieler.geld < w.preis)))}
+      ${frei || besitzt ? `<button class="infoKnopf" onclick="legendarInfo('${w.id}')">ℹ️ ¿Quién es?</button>` : ""}</div>`;
   }).join("");
   document.getElementById("shopAbzeichen").innerHTML = SHOP.abzeichen.map(w => {
     const besitzt = spieler.besitz.includes(w.id);
@@ -2417,7 +2539,11 @@ const DEKO = {
   jamon:       [["🍖", 4, 86, 1.7], ["🍖", 24, 88, 1.5], ["🫒", 47, 90, 1.3], ["🍖", 68, 88, 1.5], ["🍖", 88, 86, 1.7]],
   furia:       [["⚽", 3, 88, 1.6], ["⚽", 88, 88, 1.6]],
   albiceleste: [["🌞", 3, 3, 1.8], ["🏆", 86, 84, 2.2], ["⚽", 3, 88, 1.6]],
-  millonario:  [["💎", 3, 5, 1.6], ["💎", 88, 5, 1.6], ["💍", 3, 85, 1.6], ["💰", 87, 84, 1.8], ["💎", 46, 93, 1.2]]
+  millonario:  [["💎", 3, 5, 1.6], ["💎", 88, 5, 1.6], ["💍", 3, 85, 1.6], ["💰", 87, 84, 1.8], ["💎", 46, 93, 1.2]],
+  miro:    [["<svg viewBox='0 0 40 40' width='1em' height='1em'><g stroke='#111' stroke-width='3.5' stroke-linecap='round'><path d='M20 3V37M3 20H37M8 8L32 32M32 8L8 32'/></g></svg>", 2, 2, 1.5], ["<svg viewBox='0 0 40 40' width='1em' height='1em'><path d='M26 4A17 17 0 1 0 36 30A14 14 0 1 1 26 4Z' fill='#facc15' stroke='#111' stroke-width='2.5'/></svg>", 87, 1, 1.9], ["<svg viewBox='0 0 40 40' width='1em' height='1em'><circle cx='20' cy='20' r='15' fill='#e63946' stroke='#111' stroke-width='2.5'/></svg>", 3, 86, 1.6], ["<svg viewBox='0 0 50 40' width='1.2em' height='1em'><path d='M6 22C4 10 18 4 26 9C34 2 48 8 44 20C50 30 36 38 26 33C16 40 2 34 6 22Z' fill='#1d4ed8' stroke='#111' stroke-width='2.5'/></svg>", 84, 87, 1.6], ["<svg viewBox='0 0 50 30' width='1.4em' height='.85em'><path d='M3 15C14 2 36 2 47 15C36 28 14 28 3 15Z' fill='#fff' stroke='#111' stroke-width='2.5'/><circle cx='25' cy='15' r='6' fill='#111'/></svg>", 44, 94, 1.1], ["<svg viewBox='0 0 40 40' width='1em' height='1em'><g stroke='#111' stroke-width='3.5' stroke-linecap='round'><path d='M20 3V37M3 20H37M8 8L32 32M32 8L8 32'/></g></svg>", 92, 50, 1.1]],
+  dali:    [["<svg viewBox='0 0 40 50' width='1em' height='1.25em'><path d='M20 3C30 3 37 22 37 32C37 42 29 48 20 48C11 48 3 42 3 32C3 22 10 3 20 3Z' fill='#fbf3e4' stroke='#b08a55' stroke-width='2'/><ellipse cx='13' cy='20' rx='4' ry='7' fill='#fff'/></svg>", 2, 2, 1.6], ["<svg viewBox='0 0 40 50' width='1em' height='1.25em'><path d='M20 3C30 3 37 22 37 32C37 42 29 48 20 48C11 48 3 42 3 32C3 22 10 3 20 3Z' fill='#fbf3e4' stroke='#b08a55' stroke-width='2'/><ellipse cx='13' cy='20' rx='4' ry='7' fill='#fff'/></svg>", 88, 0, 2.1], ["<svg viewBox='0 0 40 50' width='1em' height='1.25em'><path d='M20 3C30 3 37 22 37 32C37 42 29 48 20 48C11 48 3 42 3 32C3 22 10 3 20 3Z' fill='#fbf3e4' stroke='#b08a55' stroke-width='2'/><ellipse cx='13' cy='20' rx='4' ry='7' fill='#fff'/></svg>", 92, 52, 1.1], ["🐜", 6, 90, 1], ["<svg viewBox='0 0 40 50' width='1em' height='1.25em'><path d='M20 3C30 3 37 22 37 32C37 42 29 48 20 48C11 48 3 42 3 32C3 22 10 3 20 3Z' fill='#fbf3e4' stroke='#b08a55' stroke-width='2'/><ellipse cx='13' cy='20' rx='4' ry='7' fill='#fff'/></svg>", 82, 86, 1.4]],
+  frida:   [["🌺", 1, 1, 1.7], ["🌼", 10, 3, 1.2], ["🦜", 86, 1, 1.8], ["🌸", 93, 14, 1.1], ["🌿", 2, 84, 1.6], ["🐒", 86, 84, 1.6]],
+  picasso: [["🐂", 2, 2, 1.7], ["🕊️", 86, 2, 1.6], ["🎸", 87, 85, 1.8], ["🔷", 3, 88, 1.3], ["🔶", 46, 94, 1.0]]
 };
 function dekoSetzen() {
   const a = document.querySelector(".automat");
@@ -2429,7 +2555,7 @@ function dekoSetzen() {
 }
 
 // Emojis fliegen aus dem Automaten (wie der Münzregen)
-function emojiRegen(liste, anzahl, groesse = 30, startpunkt = null) {
+function emojiRegen(liste, anzahl, groesse = 30, startpunkt = null, stil = null) {
   const box = document.querySelector(".automat").getBoundingClientRect();
   const sx = startpunkt ? startpunkt.x : box.left + box.width / 2, sy = startpunkt ? startpunkt.y : box.top + box.height / 2;
   for (let i = 0; i < anzahl; i++) {
@@ -2437,6 +2563,7 @@ function emojiRegen(liste, anzahl, groesse = 30, startpunkt = null) {
       const m = document.createElement("div");
       m.className = "fliegendesEmoji"; m.style.fontSize = groesse + "px";
       m.textContent = liste[Math.floor(Math.random() * liste.length)];
+      if (stil) stil(m);
       document.body.appendChild(m);
       let x = sx + (Math.random() - .5) * 80, y = sy;
       let vx = (Math.random() - .5) * 15, vy = -(11 + Math.random() * 12), dreh = 0;
@@ -2515,6 +2642,63 @@ function nilpferde(anzahl = 4) {
   }
 }
 
+
+// --- Legendäre Skins: Gewinn-Effekte ---
+function farbkleckse(anzahl, farben, eckig = false) {      // Miró: Kleckse, Picasso: Würfelstücke
+  emojiRegen([""], anzahl, 26, null, m => {
+    const g = 12 + Math.random() * 22;
+    m.style.width = g + "px"; m.style.height = (eckig ? g : g * (0.7 + Math.random() * 0.5)) + "px";
+    m.style.background = farben[Math.floor(Math.random() * farben.length)];
+    m.style.border = "2px solid #111";
+    m.style.borderRadius = eckig ? "2px" : `${40 + Math.random() * 30}% ${50 + Math.random() * 30}% ${40 + Math.random() * 40}% ${60 + Math.random() * 30}%`;
+  });
+}
+function miroGewinn(jackpot) {
+  farbkleckse(jackpot ? 30 : 12, ["#e63946", "#1d4ed8", "#facc15", "#111", "#22a06b"]);
+  emojiRegen(["✶", "☾", "★"], jackpot ? 14 : 5, 34, null, m => { m.style.color = ["#111", "#facc15", "#e63946"][Math.floor(Math.random() * 3)]; });
+  SOUND.plopp();
+}
+function bluetenRegen(anzahl) {                             // Frida: Blüten fallen von oben
+  for (let i = 0; i < anzahl; i++) {
+    setTimeout(() => {
+      const b = document.createElement("div");
+      b.className = "bluete";
+      b.textContent = ["🌺", "🌸", "🌼", "🏵️", "🌺"][Math.floor(Math.random() * 5)];
+      b.style.left = Math.random() * 100 + "vw";
+      b.style.fontSize = (1.4 + Math.random() * 1.4) + "rem";
+      document.body.appendChild(b);
+      const seit = (Math.random() - .5) * 160, dauer = 2600 + Math.random() * 1800;
+      b.animate([{ transform: "translate(0, 0) rotate(0)" },
+                 { transform: `translate(${seit / 2}px, 50vh) rotate(${180 + Math.random() * 180}deg)` },
+                 { transform: `translate(${seit}px, 110vh) rotate(${360 + Math.random() * 180}deg)` }],
+                { duration: dauer, easing: "ease-in" }).onfinish = () => b.remove();
+    }, i * 60);
+  }
+}
+function papagei() {
+  const p = document.createElement("div");
+  p.className = "nilpferd"; p.style.bottom = "auto"; p.style.top = "18vh";
+  p.innerHTML = '<span style="display:inline-block;transform:scaleX(-1)">🦜</span>';
+  document.body.appendChild(p);
+  p.animate([{ transform: "translate(-80px, 0)" }, { transform: `translate(${innerWidth / 2}px, -40px)` }, { transform: `translate(${innerWidth + 80}px, 10px)` }],
+            { duration: 2600, easing: "ease-in-out" }).onfinish = () => p.remove();
+}
+function fridaGewinn(jackpot) {
+  bluetenRegen(jackpot ? 60 : 18);
+  if (jackpot) setTimeout(papagei, 500);
+}
+function picassoGewinn(jackpot) {
+  const a = document.querySelector(".automat");
+  if (jackpot) { a.classList.remove("kubisch"); void a.offsetWidth; a.classList.add("kubisch"); setTimeout(() => a.classList.remove("kubisch"), 1700); }
+  farbkleckse(jackpot ? 34 : 12, ["#2c4a7a", "#d9a441", "#8a8f99", "#e0c07a", "#5a3a22", "#3b5f8f"], true);
+  SOUND.plopp();
+}
+function daliGewinn(jackpot) {
+  const a = document.querySelector(".automat");
+  if (jackpot) { a.classList.remove("schmelzen"); void a.offsetWidth; a.classList.add("schmelzen"); setTimeout(() => a.classList.remove("schmelzen"), 1900); }
+  emojiRegen(["🥚"], jackpot ? 16 : 6, 32);
+}
+
 // Wird bei jedem Gewinn aufgerufen
 function designGewinn(jackpot) {
   switch (spieler.aktiv && spieler.aktiv.design) {
@@ -2523,7 +2707,63 @@ function designGewinn(jackpot) {
     case "furia":       emojiRegen(["⚽"], jackpot ? 16 : 8, 34); break;
     case "albiceleste": emojiRegen(["⚽"], 6, 30); if (jackpot) pokalZeigen(); break;
     case "millonario":  emojiRegen(["💎", "💍", "💰", "🪙", "💎"], jackpot ? 35 : 15, 32); SOUND.bling(); nilpferde(jackpot ? 6 : 3); break;
+    case "miro":        miroGewinn(jackpot); break;
+    case "frida":       fridaGewinn(jackpot); break;
+    case "picasso":     picassoGewinn(jackpot); break;
+    case "dali":        daliGewinn(jackpot); break;
   }
+}
+
+
+// =====================================================
+// ERFOLGE für die legendären Skins (El Museo)
+// =====================================================
+const ERFOLG_ARTEN = ["pista", "freispiele", "serie", "schnell"];
+const SCHNELL_SEK = 5;                       // Dalí: Antwort in unter 5 Sekunden
+let trefferDauer = [], letzterTreffer = 0;
+function erfolgeSchluessel() { return "erfolge_" + (spieler ? spieler.name : ""); }
+function erfolgeLokal() { try { return JSON.parse(localStorage.getItem(erfolgeSchluessel()) || "{}"); } catch (e) { return {}; } }
+function erfolgWert(k) { return (spieler && spieler.erfolge && spieler.erfolge[k]) || 0; }
+function legendarFrei(w) { return erfolgWert(w.erfolg) >= w.ziel; }
+function erfolgSichern() {
+  try { localStorage.setItem(erfolgeSchluessel(), JSON.stringify(spieler.erfolge)); } catch (e) {}
+  legendarPruefen();
+  speichern();
+}
+function erfolgPlus(k, n = 1) { spieler.erfolge[k] = Math.min(100000, erfolgWert(k) + n); erfolgSichern(); }
+function erfolgMax(k, v) { if (v > erfolgWert(k)) { spieler.erfolge[k] = v; erfolgSichern(); } }
+
+function gemeldetSchluessel() { return "legGemeldet_" + (spieler ? spieler.name : ""); }
+function legendarPruefen() {
+  let gemeldet; try { gemeldet = JSON.parse(localStorage.getItem(gemeldetSchluessel()) || "[]"); } catch (e) { gemeldet = []; }
+  SHOP.designs.filter(w => w.legendar && legendarFrei(w) && !gemeldet.includes(w.id) && !spieler.besitz.includes(w.id)).forEach(w => {
+    gemeldet.push(w.id);
+    try { localStorage.setItem(gemeldetSchluessel(), JSON.stringify(gemeldet)); } catch (e) {}
+    setTimeout(() => legendarInfo(w.id, true), 3500);
+  });
+}
+// Info-Karte (beim Freischalten oder über „¿Quién es?“ im Shop)
+function legendarInfo(id, neu = false) {
+  if (neu && (rundeLaeuft || document.querySelector(".legPopup"))) { setTimeout(() => legendarInfo(id, true), 1500); return; }
+  const w = SHOP.designs.find(x => x.id === id);
+  const besitzt = spieler.besitz.includes(id);
+  const p = document.createElement("div");
+  p.className = "legPopup";
+  p.innerHTML = `<div class="legKarte">
+    <div class="band" style="background:${w.vorschau}">${w.band}</div>
+    <div class="inhalt">
+      ${neu ? "<h2>🖼️ ¡Desbloqueado!</h2>" : ""}
+      <div class="wer">${w.name.replace(/^\S+\s/, "")} – <i>${w.untertitel}</i></div>
+      <div class="es">${w.info}</div>
+      <div class="preisInfo">${besitzt ? "✔ Gehört dir schon." : "Jetzt im Shop (El Museo) für <b>" + geldText(w.preis) + "</b> erhältlich."}</div>
+      <button class="infoKnopf" style="background:#555">🔊 Vorlesen</button>
+      <button>¡Vale!</button>
+    </div></div>`;
+  const [vorlesen, ok] = p.querySelectorAll("button");
+  vorlesen.onclick = () => sprechen([w.info]);
+  ok.onclick = () => { p.remove(); if (document.getElementById("screenShop").classList.contains("active")) shopZeigen(); };
+  document.body.appendChild(p);
+  if (neu) { SOUND.fanfare(); konfetti(60, ["#e63946", "#1d4ed8", "#facc15", "#22a06b", "#ffffff"]); }
 }
 
 // =====================================================
@@ -2769,6 +3009,7 @@ function timerStarten() {
   rundeLaeuft = true;
   gutscheinKnopfZeigen();
   zeitLimit = ZEIT; zeitGenutzt = false; pistaGenutzt.clear();
+  trefferDauer = []; letzterTreffer = 0;
   document.querySelectorAll(".loesung").forEach(l => l.classList.remove("pistaText"));
   itemleisteZeigen();
   timerId = setInterval(timerTick, 100);
@@ -2822,7 +3063,7 @@ function pruefen() {
   if (!rundeLaeuft) return;
   const dauer = vergangen();
   timerStoppen();
-  let gewinn = 0, richtige = 0, bezahlt = 0;
+  let gewinn = 0, richtige = 0, bezahlt = 0, ohnePista = 0, schnelle = 0;
   const bezahlteKarten = [], fehlerWoerter = [];
 
   for (let i = 0; i < aktuelleKarten.length; i++) {
@@ -2834,6 +3075,10 @@ function pruefen() {
     const info = document.getElementById("loesung" + i);
     info.classList.remove("pistaText");
     feld.disabled = true;
+
+    // Fortschritt legendäre Skins
+    if (ergebnis === "ok" && !pistaGenutzt.has(i)) ohnePista++;
+    if (ergebnis === "ok" && trefferDauer[i] !== undefined && trefferDauer[i] < SCHNELL_SEK) schnelle++;
 
     // Fehlergedächtnis: alles außer "ok" landet in der Hand
     if (ergebnis !== "ok") { fehlerMerken(karte, feld.value); fehlerWoerter.push(loesungen[0]); }
@@ -2899,6 +3144,9 @@ function pruefen() {
   if (dauer >= zeitLimit) setTimeout(schildkroete, 400);   // 🇪🇨 Zeit abgelaufen
   if (!freispiele) { if (jackpot) serieWeiter(); else if (!escudoRettet()) serieVorbei(); }
 
+  if (ohnePista) erfolgPlus("pista", ohnePista);
+  if (schnelle) erfolgPlus("schnell", schnelle);
+
   const vorher = spieler.geld;
   spieler.geld += gewinn;
   spieler.gesamt += gewinn;
@@ -2917,6 +3165,7 @@ function pruefen() {
   if (freispiele) {
     drehKnopfText();
     if (!offeneFehler().length) {            // alle Fehler bezahlt!
+      erfolgPlus("freispiele");
       setTimeout(() => {
         muenzenRegen(30); tangoLauf();       // 🇦🇷 Tango
         freispieleBeenden();
@@ -2940,6 +3189,9 @@ for (let i = 0; i < 3; i++) {
   feld.addEventListener("input", () => {
     if (!rundeLaeuft || !aktuelleKarten[i]) return;
     const ok = bewerte(feld.value, aktuelleKarten[i][1].split("|")) === "ok";
+    if (ok && trefferDauer[i] === undefined) {    // Zeit für diese eine Antwort (seit Rundenstart bzw. letzter richtiger Antwort)
+      const t = vergangen(); trefferDauer[i] = t - letzterTreffer; letzterTreffer = t;
+    }
     if (ok && !feld.classList.contains("treffer")) { void feld.offsetWidth; }
     feld.classList.toggle("treffer", ok);
   });
@@ -2964,6 +3216,6 @@ setTimeout(() => {
 </script>
 
 <!-- Firebase-Verbindung (Login, Speichern, Rangliste) -->
-<script type="module" src="firebase.js?v=9"></script>
+<script type="module" src="firebase.js?v=10"></script>
 </body>
 </html>

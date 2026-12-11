@@ -17,6 +17,15 @@ service cloud.firestore {
           && inv.get('escudo', 0) is int && inv.get('escudo', 0) >= 0 && inv.get('escudo', 0) <= 5;
       }
 
+      // Fortschritt für die legendären Skins: nur diese vier Zähler, ganze Zahlen 0 bis 100000
+      function erfolgeOk(e) {
+        return e is map && e.keys().hasOnly(['pista', 'freispiele', 'serie', 'schnell'])
+          && e.get('pista', 0) is int && e.get('pista', 0) >= 0 && e.get('pista', 0) <= 100000
+          && e.get('freispiele', 0) is int && e.get('freispiele', 0) >= 0 && e.get('freispiele', 0) <= 100000
+          && e.get('serie', 0) is int && e.get('serie', 0) >= 0 && e.get('serie', 0) <= 100000
+          && e.get('schnell', 0) is int && e.get('schnell', 0) >= 0 && e.get('schnell', 0) <= 100000;
+      }
+
       // Rangliste lesen: alle angemeldeten Spieler:innen
       allow read: if request.auth != null;
 
@@ -36,7 +45,7 @@ service cloud.firestore {
       allow update: if request.auth != null
         && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['geld', 'zeit', 'fehler', 'gesamt', 'inventar', 'besitz', 'aktiv', 'sticker'])
+             .hasOnly(['geld', 'zeit', 'fehler', 'gesamt', 'inventar', 'besitz', 'aktiv', 'sticker', 'erfolge'])
         && (!('sticker' in request.resource.data)
             || (request.resource.data.sticker is list && request.resource.data.sticker.size() <= 40))
         && request.resource.data.geld is int
@@ -47,6 +56,7 @@ service cloud.firestore {
         && gesamtNeu() - gesamtVorher() <= 250
         && (!('fehler' in request.resource.data)
             || (request.resource.data.fehler is list && request.resource.data.fehler.size() <= 40))
+        && (!('erfolge' in request.resource.data) || erfolgeOk(request.resource.data.erfolge))
         && (!('inventar' in request.resource.data) || itemsOk(request.resource.data.inventar))
         && (!('besitz' in request.resource.data)
             || (request.resource.data.besitz is list && request.resource.data.besitz.size() <= 20))
