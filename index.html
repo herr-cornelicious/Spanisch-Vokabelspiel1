@@ -334,7 +334,7 @@
 
 
   /* ============ LEGENDÄRE SKINS (Künstler:innen) ============ */
-  .automat.d-miro:not(.gratis), .automat.d-picasso:not(.gratis), .automat.d-frida:not(.gratis), .automat.d-dali:not(.gratis) { overflow: hidden; }
+  .automat.d-miro:not(.gratis), .automat.d-picasso:not(.gratis), .automat.d-frida:not(.gratis), .automat.d-dali:not(.gratis) { padding-bottom: 62px; }
   /* Miró: Creme, Primärfarben, schwarze Linien */
   .automat.d-miro:not(.gratis) {
     background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27320%27%20height%3D%27260%27%20viewBox%3D%270%200%20320%20260%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23111%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M10%2060%20C60%2010%20110%20110%20170%2050%20S260%2020%20310%2070%27/%3E%3Cpath%20d%3D%27M20%20230%20C70%20190%20120%20250%20180%20210%20S270%20190%20300%20240%27/%3E%3Cpath%20d%3D%27M250%20120%20l14%2014%20M264%20120%20l-14%2014%20M257%20116%20v22%20M246%20127%20h22%27/%3E%3Cpath%20d%3D%27M40%20140%20l12%2012%20M52%20140%20l-12%2012%20M46%20136%20v20%27/%3E%3C/g%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%27150%27%20r%3D%2710%27%20fill%3D%27%23e63946%27/%3E%3Ccircle%20cx%3D%27290%27%20cy%3D%27160%27%20r%3D%277%27%20fill%3D%27%23111%27/%3E%3Ccircle%20cx%3D%2770%27%20cy%3D%2795%27%20r%3D%276%27%20fill%3D%27%231d4ed8%27/%3E%3C/svg%3E") 0 0 / 320px 260px, radial-gradient(circle at 92% 8%, #facc15 0 18px, transparent 19px),
@@ -365,7 +365,7 @@
   /* Frida Kahlo: Casa Azul, Blüten, Fliesen */
   .automat.d-frida:not(.gratis) {
     background: repeating-conic-gradient(from 45deg, #f4f1e8 0 25%, #1f5fbf 0 50%) left bottom / 24px 24px repeat-x, radial-gradient(circle at 15% 10%, #3b5fd1 0, transparent 40%), linear-gradient(#2441b8, #162f8f);
-    padding-bottom: 32px; box-shadow: 0 0 25px #ff4fa366, inset 0 0 0 5px #e9b10a; }
+    box-shadow: 0 0 25px #ff4fa366, inset 0 0 0 5px #e9b10a; }
   .automat.d-frida:not(.gratis) .titel { background: #c1121f; color: #ffd23f; border-radius: 10px; padding: 3px 0;
     box-shadow: 0 3px 0 #7a0a13; text-shadow: 0 1px 2px #0008; position: relative; z-index: 1; }
   .automat.d-frida:not(.gratis) .titel, .automat.d-picasso:not(.gratis) .titel { margin-left: 12%; margin-right: 12%; }
@@ -389,6 +389,86 @@
     30% { transform: skewX(-6deg) scaleY(1.05); border-radius: 22px 60px 30px 90px / 22px 30px 80px 50px; }
     60% { transform: skewX(5deg) scaleY(.96); border-radius: 60px 22px 90px 30px / 30px 22px 50px 80px; } }
   @keyframes tropfen { 40% { border-radius: 12px 12px 50px 20px / 12px 12px 70px 30px; transform: scaleY(1.08) translateY(6px); } }
+
+
+  /* ---- Legendäre Skins: Ausbau (Rahmen, Timer, Hebel, Jackpots) ---- */
+  .skinExtra { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  .automat.d-miro:not(.gratis) .timer, .automat.d-dali:not(.gratis) .timer,
+  .automat.d-frida:not(.gratis) .timer, .automat.d-picasso:not(.gratis) .timer { overflow: visible; }
+  .automat.d-miro:not(.gratis) .timerbalken, .automat.d-dali:not(.gratis) .timerbalken,
+  .automat.d-frida:not(.gratis) .timerbalken, .automat.d-picasso:not(.gratis) .timerbalken { border-radius: 13px; }
+  .tMuster { position: absolute; inset: 0; border-radius: inherit; }
+  .tEnde { position: absolute; right: -12px; top: 50%; transform: translateY(-50%); font-size: 22px; line-height: 1; z-index: 2; }
+  .automat .timertext { z-index: 3; }
+
+  /* Dalí: tropfender Goldrahmen, schmelzender Timer, Schnurrbart-Hebel */
+  .goldtropfen { position: absolute; width: var(--b, 12px); height: var(--h, 20px); border-radius: 0 0 50% 50% / 0 0 30% 30%;
+    background: linear-gradient(90deg, #a87900, #ffe27a 45%, #c99a1c); transform-origin: 50% 0;
+    animation: tropfenHaengen var(--d, 4s) ease-in-out infinite alternate; }
+  .goldtropfen::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: calc(var(--b, 12px) * .9); height: calc(var(--b, 12px) * .9);
+    transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6c2, #e0b030 55%, #a87900); }
+  @keyframes tropfenHaengen { from { transform: scaleY(.45); } to { transform: scaleY(1.25); } }
+  .automat.d-dali:not(.gratis) { box-shadow: 0 0 25px #e9c46a88, inset 0 0 0 6px #d4a017, inset 0 0 0 9px #7a4a1d; }
+  .tTropfen { position: absolute; top: 85%; width: 8px; height: calc(var(--schmelz, 0) * var(--h, 14px) + 3px);
+    background: inherit; border-radius: 0 0 5px 5px; }
+  .tTropfen::after { content: ""; position: absolute; left: -1px; bottom: -4px; width: 10px; height: 10px; border-radius: 50%; background: inherit; }
+  .automat.d-dali:not(.gratis) .timerbalken { transform: skewX(calc(var(--schmelz, 0) * -14deg)); }
+  .automat.d-dali:not(.gratis) .hebel .stange { background: linear-gradient(90deg, #a87900, #ffe27a, #a87900); }
+  .automat.d-dali:not(.gratis) .hebel .kugel { width: 54px; left: -14px; height: 24px; border-radius: 0; box-shadow: none;
+    background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2060%2026%27%3E%3Cpath%20d%3D%27M30%2013%20C24%205%2015%204%2010%209%20C7%2013%204%2012%203%205%20C0%2013%205%2023%2014%2019%20C20%2016%2026%2015%2030%2015%20C34%2015%2040%2016%2046%2019%20C55%2023%2060%2013%2057%205%20C56%2012%2053%2013%2050%209%20C45%204%2036%205%2030%2013Z%27%20fill%3D%27%231a1a1a%27/%3E%3Ccircle%20cx%3D%273%27%20cy%3D%275%27%20r%3D%272.5%27%20fill%3D%27%231a1a1a%27/%3E%3Ccircle%20cx%3D%2757%27%20cy%3D%275%27%20r%3D%272.5%27%20fill%3D%27%231a1a1a%27/%3E%3C/svg%3E") center / contain no-repeat; }
+  .automat.d-dali:not(.gratis) .hebel.gezogen .kugel { animation: kringeln .6s ease-in-out; }
+  @keyframes kringeln { 30% { transform: scale(1.3) rotate(-15deg); } 60% { transform: scale(1.2, .8) rotate(12deg); } }
+  .wolke { animation: wolkeZiehen var(--d, 26s) linear infinite !important; }
+  @keyframes wolkeZiehen { from { transform: translateX(-120px); } to { transform: translateX(520px); } }
+  .automat.zerfliessen.zerfliessen { animation: zerfliessen 2.8s ease-in-out; transform-origin: 50% 100%; }
+  @keyframes zerfliessen {
+    0% { transform: none; }
+    30% { transform: scaleY(.42) scaleX(1.18) skewX(8deg); border-radius: 40% 60% 18px 18px / 70% 50% 18px 18px; filter: saturate(1.4); }
+    62% { transform: scaleY(.38) scaleX(1.22) skewX(-6deg); border-radius: 60% 40% 18px 18px / 50% 80% 18px 18px; }
+    82% { transform: scaleY(1.08) scaleX(.95); }
+    100% { transform: none; } }
+  .goldfluss { position: fixed; z-index: 980; pointer-events: none; width: 14px; border-radius: 0 0 8px 8px;
+    background: linear-gradient(90deg, #a87900, #ffe27a 45%, #c99a1c); transform-origin: 50% 0; }
+  .eiTeil { position: fixed; z-index: 995; pointer-events: none; width: 54px; height: 70px; }
+
+  /* Miró: wackelnder Pinselrahmen, Punkte-Timer, Kugel-Hebel */
+  .miroRahmen { position: absolute; inset: -7px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20400%20400%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M8%2010%20C80%202%20160%2014%20240%206%20S%20380%204%20392%2012%20C398%2080%20390%20160%20396%20240%20S%20398%20380%20390%20392%20C300%20398%20200%20388%20100%20396%20S%2012%20398%208%20390%20C2%20300%2012%20200%204%20100%20S%2010%2020%208%2010Z%27%20fill%3D%27none%27%20stroke%3D%27%23111%27%20stroke-width%3D%277%27%20vector-effect%3D%27non-scaling-stroke%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+    animation: miroWackel 3s ease-in-out infinite alternate; }
+  @keyframes miroWackel { from { transform: rotate(-.6deg) scale(1.005); } to { transform: rotate(.6deg) scale(.995); } }
+  .miroPunkte { background: radial-gradient(circle, #e63946 0 4px, transparent 5px) 0 50% / 36px 100%,
+    radial-gradient(circle, #1d4ed8 0 3px, transparent 4px) 18px 50% / 36px 100%; opacity: .9; }
+  .automat.d-miro:not(.gratis) .tEnde { color: #111; animation: drehStern 1.2s linear infinite; text-shadow: 0 0 3px #fff; }
+  @keyframes drehStern { to { transform: translateY(-50%) rotate(360deg); } }
+  .automat.d-miro:not(.gratis) .hebel .stange { background: #111; width: 5px; left: 10px; }
+  .automat.d-miro:not(.gratis) .hebel .kugel { width: 30px; height: 30px; left: -2px; top: -4px; box-shadow: none; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%2040%27%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2720%27%20r%3D%2716%27%20fill%3D%27%23e63946%27%20stroke%3D%27%23111%27%20stroke-width%3D%273%27/%3E%3Cg%20stroke%3D%27%23111%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M20%2010V30M10%2020H30M13%2013L27%2027M27%2013L13%2027%27/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+  .automat.d-miro:not(.gratis) .hebel.gezogen .kugel { animation: drehStern2 .6s ease-out; }
+  @keyframes drehStern2 { to { transform: rotate(360deg) scale(1.2); } }
+  .miroLeinwand { position: fixed; inset: 0; z-index: 975; pointer-events: none; }
+  .miroLeinwand path { fill: none; stroke: #111; stroke-width: 6; stroke-linecap: round; }
+
+  /* Frida: Blütengirlande, Ranken-Timer, Blumen-Hebel */
+  .girlande span { position: absolute; top: -16px; font-size: 1.5rem; transform-origin: 50% 0; animation: wiegen 2.2s ease-in-out infinite alternate; }
+  .fridaRanke { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2728%27%20height%3D%2726%27%3E%3Cpath%20d%3D%27M0%2013%20H28%27%20stroke%3D%27%2314532d%27%20stroke-width%3D%272%27/%3E%3Cpath%20d%3D%27M7%2013%20C9%204%2016%203%2018%205%20C15%208%2012%2012%207%2013Z%27%20fill%3D%27%231e7a3c%27/%3E%3Cpath%20d%3D%27M20%2013%20C22%2022%2028%2023%2030%2021%20C27%2018%2024%2014%2020%2013Z%27%20fill%3D%27%232a9d4f%27/%3E%3C/svg%3E") 0 50% / 28px 26px repeat-x; opacity: .95; }
+  .automat.d-frida:not(.gratis) .timerbalken { height: 16px !important; top: 5px !important; }
+  .automat.d-frida:not(.gratis) .tEnde { font-size: 26px; }
+  .automat.d-frida:not(.gratis) .hebel .stange { background: linear-gradient(90deg, #14532d, #2a9d4f, #14532d); }
+  .automat.d-frida:not(.gratis) .hebel .kugel { background: none; box-shadow: none; font-size: 30px; left: -4px; top: -8px; width: auto; height: auto; }
+  .automat.d-frida:not(.gratis) .hebel .kugel::after { content: "🌺"; }
+  .automat.d-frida:not(.gratis) .hebel.gezogen .kugel { animation: drehStern2 .6s ease-out; }
+  .bluehen { position: fixed; z-index: 990; pointer-events: none; line-height: 1; }
+
+  /* Picasso: Scherbenrahmen, Facetten-Timer, Rauten-Hebel */
+  .scherbe { position: absolute; animation: scherbeZittern 2.6s ease-in-out infinite alternate; }
+  @keyframes scherbeZittern { to { transform: translate(2px, -2px) rotate(2deg); } }
+  .picassoFacetten { background: repeating-linear-gradient(115deg, transparent 0 16px, #0003 16px 19px, transparent 19px 34px, #fff3 34px 36px); }
+  .picassoRaute { width: 18px; height: 22px; background: linear-gradient(135deg, #1e3a5f 50%, #d9a441 50%); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); right: -9px; }
+  .automat.d-picasso:not(.gratis) .hebel .stange { background: linear-gradient(90deg, #6b4423 50%, #d9a441 50%); width: 10px; }
+  .automat.d-picasso:not(.gratis) .hebel .kugel { border-radius: 0; box-shadow: none; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: linear-gradient(135deg, #2c4a7a 50%, #e0c07a 50%); width: 28px; height: 32px; left: -1px; top: -4px; }
+  .automat.d-picasso:not(.gratis) .hebel.gezogen .kugel { animation: drehStern2 .6s ease-out; }
+  .facette { position: fixed; z-index: 985; pointer-events: none; }
+  .automat.d-picasso:not(.gratis) .deko .gross { opacity: .35; animation: facetteDreh 14s ease-in-out infinite alternate; }
+  @keyframes facetteDreh { to { transform: rotate(25deg) scale(1.1); } }
 
   /* Shop: Legendarios */
   .ware.legendaer { border-color: #b8860b; background: linear-gradient(#1d1708, #151515 40%); }
@@ -2540,18 +2620,28 @@ const DEKO = {
   furia:       [["⚽", 3, 88, 1.6], ["⚽", 88, 88, 1.6]],
   albiceleste: [["🌞", 3, 3, 1.8], ["🏆", 86, 84, 2.2], ["⚽", 3, 88, 1.6]],
   millonario:  [["💎", 3, 5, 1.6], ["💎", 88, 5, 1.6], ["💍", 3, 85, 1.6], ["💰", 87, 84, 1.8], ["💎", 46, 93, 1.2]],
-  miro:    [["<svg viewBox='0 0 40 40' width='1em' height='1em'><g stroke='#111' stroke-width='3.5' stroke-linecap='round'><path d='M20 3V37M3 20H37M8 8L32 32M32 8L8 32'/></g></svg>", 2, 2, 1.5], ["<svg viewBox='0 0 40 40' width='1em' height='1em'><path d='M26 4A17 17 0 1 0 36 30A14 14 0 1 1 26 4Z' fill='#facc15' stroke='#111' stroke-width='2.5'/></svg>", 87, 1, 1.9], ["<svg viewBox='0 0 40 40' width='1em' height='1em'><circle cx='20' cy='20' r='15' fill='#e63946' stroke='#111' stroke-width='2.5'/></svg>", 3, 86, 1.6], ["<svg viewBox='0 0 50 40' width='1.2em' height='1em'><path d='M6 22C4 10 18 4 26 9C34 2 48 8 44 20C50 30 36 38 26 33C16 40 2 34 6 22Z' fill='#1d4ed8' stroke='#111' stroke-width='2.5'/></svg>", 84, 87, 1.6], ["<svg viewBox='0 0 50 30' width='1.4em' height='.85em'><path d='M3 15C14 2 36 2 47 15C36 28 14 28 3 15Z' fill='#fff' stroke='#111' stroke-width='2.5'/><circle cx='25' cy='15' r='6' fill='#111'/></svg>", 44, 94, 1.1], ["<svg viewBox='0 0 40 40' width='1em' height='1em'><g stroke='#111' stroke-width='3.5' stroke-linecap='round'><path d='M20 3V37M3 20H37M8 8L32 32M32 8L8 32'/></g></svg>", 92, 50, 1.1]],
-  dali:    [["<svg viewBox='0 0 40 50' width='1em' height='1.25em'><path d='M20 3C30 3 37 22 37 32C37 42 29 48 20 48C11 48 3 42 3 32C3 22 10 3 20 3Z' fill='#fbf3e4' stroke='#b08a55' stroke-width='2'/><ellipse cx='13' cy='20' rx='4' ry='7' fill='#fff'/></svg>", 2, 2, 1.6], ["<svg viewBox='0 0 40 50' width='1em' height='1.25em'><path d='M20 3C30 3 37 22 37 32C37 42 29 48 20 48C11 48 3 42 3 32C3 22 10 3 20 3Z' fill='#fbf3e4' stroke='#b08a55' stroke-width='2'/><ellipse cx='13' cy='20' rx='4' ry='7' fill='#fff'/></svg>", 88, 0, 2.1], ["<svg viewBox='0 0 40 50' width='1em' height='1.25em'><path d='M20 3C30 3 37 22 37 32C37 42 29 48 20 48C11 48 3 42 3 32C3 22 10 3 20 3Z' fill='#fbf3e4' stroke='#b08a55' stroke-width='2'/><ellipse cx='13' cy='20' rx='4' ry='7' fill='#fff'/></svg>", 92, 52, 1.1], ["🐜", 6, 90, 1], ["<svg viewBox='0 0 40 50' width='1em' height='1.25em'><path d='M20 3C30 3 37 22 37 32C37 42 29 48 20 48C11 48 3 42 3 32C3 22 10 3 20 3Z' fill='#fbf3e4' stroke='#b08a55' stroke-width='2'/><ellipse cx='13' cy='20' rx='4' ry='7' fill='#fff'/></svg>", 82, 86, 1.4]],
-  frida:   [["🌺", 1, 1, 1.7], ["🌼", 10, 3, 1.2], ["🦜", 86, 1, 1.8], ["🌸", 93, 14, 1.1], ["🌿", 2, 84, 1.6], ["🐒", 86, 84, 1.6]],
-  picasso: [["🐂", 2, 2, 1.7], ["🕊️", 86, 2, 1.6], ["🎸", 87, 85, 1.8], ["🔷", 3, 88, 1.3], ["🔶", 46, 94, 1.0]]
+  miro:    [["<svg viewBox='0 0 40 40' width='1em' height='1em'><g stroke='#111' stroke-width='3.5' stroke-linecap='round'><path d='M20 3V37M3 20H37M8 8L32 32M32 8L8 32'/></g></svg>", 2, 2, 1.5], ["<svg viewBox='0 0 40 40' width='1em' height='1em'><path d='M26 4A17 17 0 1 0 36 30A14 14 0 1 1 26 4Z' fill='#facc15' stroke='#111' stroke-width='2.5'/></svg>", 87, 1, 1.9], ["<svg viewBox='0 0 120 40' width='3em' height='1em'><path d='M6 30 L34 10 L62 24 L90 6 L114 22' fill='none' stroke='#111' stroke-width='2'/><g fill='#111'><circle cx='6' cy='30' r='3.5'/><circle cx='34' cy='10' r='3.5'/><circle cx='62' cy='24' r='3.5'/><circle cx='90' cy='6' r='3.5'/></g><circle cx='114' cy='22' r='5' fill='#e63946' stroke='#111' stroke-width='2'/></svg>", 30, 1, 2.6], ["<svg viewBox='0 0 40 40' width='1em' height='1em'><circle cx='20' cy='20' r='15' fill='#e63946' stroke='#111' stroke-width='2.5'/></svg>", 3, 50, 1.2], ["<svg viewBox='0 0 50 40' width='1.2em' height='1em'><path d='M6 22C4 10 18 4 26 9C34 2 48 8 44 20C50 30 36 38 26 33C16 40 2 34 6 22Z' fill='#1d4ed8' stroke='#111' stroke-width='2.5'/></svg>", 90, 52, 1.2],
+            ["<svg viewBox='0 0 40 62' width='1em' height='1.55em'><path d='M20 60 V30' stroke='#111' stroke-width='3'/><path d='M8 60 Q20 50 32 60' fill='none' stroke='#111' stroke-width='3'/><circle cx='20' cy='20' r='11' fill='#fff' stroke='#111' stroke-width='3'/><circle cx='22' cy='20' r='5' fill='#111'/><path d='M12 11 L6 3 M28 11 L34 3' stroke='#111' stroke-width='3' stroke-linecap='round'/><circle cx='6' cy='3' r='3' fill='#e63946'/><circle cx='34' cy='3' r='3' fill='#facc15'/></svg>", 4, 84, 2.2], ["<svg viewBox='0 0 64 44' width='1.45em' height='1em'><path d='M4 40 C18 6 46 6 60 40 Z' fill='#e63946' stroke='#111' stroke-width='3'/><path d='M32 40 C32 28 44 24 52 30' fill='#facc15' stroke='#111' stroke-width='2.5'/><circle cx='24' cy='26' r='5' fill='#111'/><path d='M32 10 V2 M26 4 H38' stroke='#111' stroke-width='3' stroke-linecap='round'/></svg>", 32, 87, 1.8], ["<svg viewBox='0 0 40 40' width='1em' height='1em'><circle cx='20' cy='20' r='15' fill='#e63946' stroke='#111' stroke-width='2.5'/></svg>", 56, 90, 1.1], ["<svg viewBox='0 0 40 62' width='1em' height='1.55em'><path d='M20 60 V30' stroke='#111' stroke-width='3'/><path d='M8 60 Q20 50 32 60' fill='none' stroke='#111' stroke-width='3'/><circle cx='20' cy='20' r='11' fill='#fff' stroke='#111' stroke-width='3'/><circle cx='22' cy='20' r='5' fill='#111'/><path d='M12 11 L6 3 M28 11 L34 3' stroke='#111' stroke-width='3' stroke-linecap='round'/><circle cx='6' cy='3' r='3' fill='#e63946'/><circle cx='34' cy='3' r='3' fill='#facc15'/></svg>", 72, 84, 2.0], ["<svg viewBox='0 0 40 40' width='1em' height='1em'><g stroke='#111' stroke-width='3.5' stroke-linecap='round'><path d='M20 3V37M3 20H37M8 8L32 32M32 8L8 32'/></g></svg>", 90, 88, 1.4]],
+  dali:    [["<svg viewBox='0 0 60 30' width='1.6em' height='.8em'><path d='M10 26 C0 26 0 14 10 14 C10 4 26 2 30 10 C34 2 50 4 48 14 C58 14 58 26 48 26Z' fill='#fff' opacity='.92'/></svg>", 0, 3, 2.2, "wolke", "--d:28s"], ["<svg viewBox='0 0 60 30' width='1.6em' height='.8em'><path d='M10 26 C0 26 0 14 10 14 C10 4 26 2 30 10 C34 2 50 4 48 14 C58 14 58 26 48 26Z' fill='#fff' opacity='.92'/></svg>", 0, 8, 1.6, "wolke", "--d:19s;animation-delay:-9s"],
+            ["<svg viewBox='0 0 40 62' width='1em' height='1.55em'><ellipse cx='24' cy='59' rx='15' ry='2.6' fill='#0003'/><path d='M20 3C30 3 37 22 37 32C37 42 29 48 20 48C11 48 3 42 3 32C3 22 10 3 20 3Z' fill='#fbf3e4' stroke='#b08a55' stroke-width='2'/><ellipse cx='13' cy='20' rx='4' ry='7' fill='#fff'/></svg>", 1, 1, 1.5], ["<svg viewBox='0 0 40 62' width='1em' height='1.55em'><ellipse cx='24' cy='59' rx='15' ry='2.6' fill='#0003'/><path d='M20 3C30 3 37 22 37 32C37 42 29 48 20 48C11 48 3 42 3 32C3 22 10 3 20 3Z' fill='#fbf3e4' stroke='#b08a55' stroke-width='2'/><ellipse cx='13' cy='20' rx='4' ry='7' fill='#fff'/></svg>", 90, 0, 1.9], ["<svg viewBox='0 0 40 62' width='1em' height='1.55em'><ellipse cx='24' cy='59' rx='15' ry='2.6' fill='#0003'/><path d='M20 3C30 3 37 22 37 32C37 42 29 48 20 48C11 48 3 42 3 32C3 22 10 3 20 3Z' fill='#fbf3e4' stroke='#b08a55' stroke-width='2'/><ellipse cx='13' cy='20' rx='4' ry='7' fill='#fff'/></svg>", 4, 82, 2.0], ["<svg viewBox='0 0 44 74' width='1em' height='1.7em'><ellipse cx='28' cy='71' rx='16' ry='2.6' fill='#0003'/><rect x='4' y='6' width='26' height='62' fill='#fff6d8' stroke='#3b2210' stroke-width='2'/><path d='M30 6 L42 10 L42 72 L30 68Z' fill='#7a4a1d' stroke='#3b2210' stroke-width='1.5'/><circle cx='34' cy='40' r='1.6' fill='#e9c46a'/></svg>", 26, 80, 1.6], ["<svg viewBox='0 0 64 60' width='1.3em' height='1.2em'><g fill='#c98b3c' stroke='#5a3410' stroke-width='1.5'><rect x='2' y='50' width='14' height='8'/><rect x='14' y='40' width='14' height='8'/><rect x='26' y='30' width='14' height='8'/><rect x='38' y='20' width='14' height='8'/><rect x='50' y='10' width='12' height='8'/></g></svg>", 47, 86, 2.0],
+            ["<svg viewBox='0 0 40 62' width='1em' height='1.55em'><ellipse cx='24' cy='59' rx='15' ry='2.6' fill='#0003'/><path d='M20 3C30 3 37 22 37 32C37 42 29 48 20 48C11 48 3 42 3 32C3 22 10 3 20 3Z' fill='#fbf3e4' stroke='#b08a55' stroke-width='2'/><ellipse cx='13' cy='20' rx='4' ry='7' fill='#fff'/></svg>", 70, 84, 1.5], ["🐜", 64, 93, .9], ["<svg viewBox='0 0 40 62' width='1em' height='1.55em'><ellipse cx='24' cy='59' rx='15' ry='2.6' fill='#0003'/><path d='M20 3C30 3 37 22 37 32C37 42 29 48 20 48C11 48 3 42 3 32C3 22 10 3 20 3Z' fill='#fbf3e4' stroke='#b08a55' stroke-width='2'/><ellipse cx='13' cy='20' rx='4' ry='7' fill='#fff'/></svg>", 88, 80, 2.2]],
+  frida:   [["🦜", 88, 4, 1.8], ["🌸", 2, 8, 1.2], ["<svg viewBox='0 0 60 50' width='1.2em' height='1em'><rect x='14' y='4' width='32' height='42' fill='#f4d35e' stroke='#e76f51' stroke-width='3'/><path d='M30 4V46M14 25H46' stroke='#e76f51' stroke-width='2'/><rect x='2' y='4' width='12' height='42' fill='#2a9d4f' stroke='#14532d' stroke-width='2'/><rect x='46' y='4' width='12' height='42' fill='#2a9d4f' stroke='#14532d' stroke-width='2'/><path d='M4 11H12M4 18H12M4 25H12M4 32H12M4 39H12M48 11H56M48 18H56M48 25H56M48 32H56M48 39H56' stroke='#14532d' stroke-width='1.5'/></svg>", 3, 80, 2.4], ["🌵", 30, 84, 1.8], ["🐒", 46, 82, 2.0], ["🪴", 62, 84, 1.8], ["🌿", 78, 84, 1.6], ["🦜", 90, 80, 1.6]],
+  picasso: [["<svg viewBox='0 0 100 100' width='1em' height='1em'><polygon points='0,0 100,30 30,100' fill='#d9a441'/></svg>", 55, 30, 9, "gross"], ["<svg viewBox='0 0 100 100' width='1em' height='1em'><polygon points='10,0 100,100 0,70' fill='#2c4a7a'/></svg>", -10, 40, 8, "gross"],
+            ["🐂", 3, 3, 1.7], ["🕊️", 88, 3, 1.6], ["🎸", 6, 82, 2.4], ["🔷", 30, 88, 1.3], ["🐂", 44, 82, 2.4], ["🔶", 64, 90, 1.2], ["🕊️", 80, 84, 2.0]]
 };
 function dekoSetzen() {
   const a = document.querySelector(".automat");
   a.querySelector(".deko")?.remove();
+  a.querySelector(".skinExtra")?.remove();
+  document.querySelectorAll("#timerBalken > span").forEach(e => e.remove());
+  const extra = SKIN_EXTRA[spieler.aktiv.design];
+  if (extra) a.insertAdjacentHTML("beforeend", '<div class="skinExtra">' + extra() + "</div>");
+  const tx = TIMER_EXTRA[spieler.aktiv.design];
+  if (tx) document.getElementById("timerBalken").insertAdjacentHTML("beforeend", tx);
   const d = DEKO[spieler.aktiv.design];
   if (!d) return;
-  a.insertAdjacentHTML("afterbegin", '<div class="deko">' + d.map(([e, x, y, g], i) =>
-    `<span style="left:${x}%;top:${y}%;font-size:${g}rem;animation-delay:${-i * 0.3}s">${e}</span>`).join("") + "</div>");
+  a.insertAdjacentHTML("afterbegin", '<div class="deko">' + d.map(([e, x, y, g, kl = "", st = ""], i) =>
+    `<span class="${kl}" style="left:${x}%;top:${y}%;font-size:${g}rem;animation-delay:${-i * 0.3}s;${st}">${e}</span>`).join("") + "</div>");
 }
 
 // Emojis fliegen aus dem Automaten (wie der Münzregen)
@@ -2643,6 +2733,158 @@ function nilpferde(anzahl = 4) {
 }
 
 
+
+// --- Legendäre Skins: Rahmen und Timer ---
+const SKIN_EXTRA = {
+  dali: () => {                                   // Goldtropfen hängen vom Rahmen
+    let h = "";
+    for (let k = 0; k < 9; k++) h += `<span class="goldtropfen" style="left:${4 + k * 11.5 + Math.random() * 3}%;top:2px;--b:${8 + Math.random() * 8}px;--h:${10 + Math.random() * 18}px;--d:${3 + Math.random() * 3}s;animation-delay:${-Math.random() * 4}s"></span>`;
+    for (let k = 0; k < 7; k++) h += `<span class="goldtropfen" style="left:${8 + k * 13 + Math.random() * 4}%;top:calc(100% - 4px);--b:${9 + Math.random() * 9}px;--h:${14 + Math.random() * 26}px;--d:${3 + Math.random() * 3}s;animation-delay:${-Math.random() * 4}s"></span>`;
+    h += `<span class="goldtropfen" style="left:-4px;top:38%;--b:10px;--h:30px"></span><span class="goldtropfen" style="right:-4px;top:55%;--b:12px;--h:36px;--d:5s"></span>`;
+    return h;
+  },
+  miro: () => '<div class="miroRahmen"></div>',
+  frida: () => {
+    const b = ["🌺", "🌼", "🌸", "🏵️", "🌺", "🌿"];
+    let h = '<div class="girlande">';
+    for (let k = 0; k < 13; k++) h += `<span style="left:${-2 + k * 8}%;animation-delay:${-k * 0.27}s;font-size:${1.2 + (k % 3) * 0.25}rem">${b[k % b.length]}</span>`;
+    h += `<span style="left:-14px;top:30%">🌺</span><span style="left:-12px;top:55%">🌿</span><span style="right:-14px;left:auto;top:40%">🌼</span><span style="right:-12px;left:auto;top:65%">🌸</span>`;
+    return h + "</div>";
+  },
+  picasso: () => {                                // Scherben am Rahmen
+    const sch = [["#1e3a5f", "-8px", "-10px", "64px", "44px", "0 0, 100% 30%, 20% 100%"], ["#d9a441", "auto", "-12px", "70px", "40px", "0 20%, 100% 0, 80% 100%", "-10px"],
+                 ["#6b4423", "-10px", "calc(100% - 34px)", "56px", "46px", "0 0, 100% 60%, 30% 100%"], ["#8a8f99", "auto", "calc(100% - 40px)", "60px", "50px", "20% 0, 100% 40%, 0 100%", "-12px"],
+                 ["#3b5f8f", "-12px", "45%", "30px", "60px", "0 0, 100% 50%, 0 100%"], ["#e0c07a", "auto", "35%", "30px", "56px", "100% 0, 0 50%, 100% 100%", "-12px"]];
+    return sch.map(([f, l, t, w, h, p, r], i) => `<span class="scherbe" style="background:${f};left:${l};${r ? "right:" + r + ";" : ""}top:${t};width:${w};height:${h};clip-path:polygon(${p});animation-delay:${-i * 0.4}s"></span>`).join("");
+  }
+};
+const TIMER_EXTRA = {
+  dali: [8, 22, 38, 55, 71, 88].map((x, k) => `<span class="tTropfen" style="left:${x}%;--h:${10 + (k * 7) % 16}px"></span>`).join(""),
+  miro: '<span class="tMuster miroPunkte"></span><span class="tEnde">✶</span>',
+  frida: '<span class="tMuster fridaRanke"></span><span class="tEnde" id="tBlume">🌺</span>',
+  picasso: '<span class="tMuster picassoFacetten"></span><span class="tEnde picassoRaute"></span>'
+};
+function timerSkin(rest) {
+  document.querySelector(".automat").style.setProperty("--schmelz", Math.max(0, Math.min(1, 1 - rest / ZEIT)).toFixed(3));
+  const blume = document.getElementById("tBlume");
+  if (blume) blume.textContent = rest < 5 ? "🥀" : "🌺";
+}
+
+// --- Legendäre Skins: große Jackpots ---
+function rechteckAutomat() { return document.querySelector(".automat").getBoundingClientRect(); }
+function daliJackpot() {
+  const a = document.querySelector(".automat"), r = rechteckAutomat();
+  a.classList.remove("zerfliessen"); void a.offsetWidth; a.classList.add("zerfliessen");
+  setTimeout(() => a.classList.remove("zerfliessen"), 2900);
+  for (let k = 0; k < 22; k++) {                  // Gold läuft über den Bildschirm
+    setTimeout(() => {
+      const g = document.createElement("div");
+      g.className = "goldfluss";
+      g.style.left = (r.left + Math.random() * r.width) + "px";
+      g.style.top = (r.top + r.height * (0.4 + Math.random() * 0.5)) + "px";
+      g.style.width = (8 + Math.random() * 14) + "px";
+      document.body.appendChild(g);
+      const lang = innerHeight - parseFloat(g.style.top) + 40;
+      g.animate([{ height: "0px", opacity: 1 }, { height: lang * 0.6 + "px", opacity: 1, offset: .6 }, { height: lang + "px", opacity: 0 }],
+                { duration: 1800 + Math.random() * 900, easing: "ease-in" }).onfinish = () => g.remove();
+    }, 200 + k * 45);
+  }
+  const EI = "<svg viewBox='0 0 40 50' width='100%' height='100%'><path d='M20 3C30 3 37 22 37 32C37 42 29 48 20 48C11 48 3 42 3 32C3 22 10 3 20 3Z' fill='#fbf3e4' stroke='#b08a55' stroke-width='2'/><ellipse cx='13' cy='20' rx='4' ry='7' fill='#fff'/></svg>";
+  const HALB = o => `<svg viewBox='0 0 40 50' width='100%' height='100%'><path d='${o ? "M3 30C3 22 10 3 20 3C30 3 37 22 37 30L30 26L24 32L18 26L11 32Z" : "M3 30L11 34L18 28L24 34L30 28L37 30C37 42 29 48 20 48C11 48 3 42 3 30Z"}' fill='#fbf3e4' stroke='#b08a55' stroke-width='2'/></svg>`;
+  for (let k = 0; k < 7; k++) {                   // Eier platzen auf → Schmetterlinge
+    setTimeout(() => {
+      const x = r.left + 20 + Math.random() * (r.width - 70), y = r.top + 20 + Math.random() * (r.height - 100);
+      const e = document.createElement("div");
+      e.className = "eiTeil"; e.innerHTML = EI; e.style.left = x + "px"; e.style.top = y + "px";
+      document.body.appendChild(e);
+      e.animate([{ transform: "scale(0)" }, { transform: "scale(1.15)", offset: .35 }, { transform: "scale(1) rotate(-10deg)", offset: .55 },
+                 { transform: "rotate(10deg)", offset: .75 }, { transform: "rotate(-8deg)" }], { duration: 900 }).onfinish = () => {
+        e.remove();
+        [0, 1].forEach(o => {
+          const h = document.createElement("div");
+          h.className = "eiTeil"; h.innerHTML = HALB(o); h.style.left = x + "px"; h.style.top = y + "px";
+          document.body.appendChild(h);
+          h.animate([{ transform: "none", opacity: 1 }, { transform: o ? "translate(-30px,-50px) rotate(-60deg)" : "translate(30px,80px) rotate(50deg)", opacity: 0 }],
+                    { duration: 1000, easing: "ease-out" }).onfinish = () => h.remove();
+        });
+        emojiRegen(["🦋", "✨", "🦋"], 4, 30, { x: x + 27, y: y + 35 });
+        SOUND.plopp();
+      };
+    }, 500 + k * 260);
+  }
+}
+function miroJackpot() {                         // Linien malen sich über den ganzen Bildschirm
+  const W = innerWidth, H = innerHeight, NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "miroLeinwand"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const zufall = (a, b) => a + Math.random() * (b - a);
+  const farben = ["#e63946", "#1d4ed8", "#facc15", "#22a06b", "#111"];
+  for (let k = 0; k < 6; k++) {
+    const p = document.createElementNS(NS, "path");
+    const x0 = zufall(0, W * .2), y0 = zufall(0, H);
+    p.setAttribute("d", `M${x0} ${y0} C${zufall(0, W)} ${zufall(0, H)} ${zufall(0, W)} ${zufall(0, H)} ${zufall(W * .4, W)} ${zufall(0, H)} S${zufall(0, W)} ${zufall(0, H)} ${zufall(W * .6, W)} ${zufall(0, H)}`);
+    svg.appendChild(p);
+    const l = 3000;
+    p.style.strokeDasharray = l; p.style.strokeDashoffset = l;
+    p.animate([{ strokeDashoffset: l }, { strokeDashoffset: 0 }], { duration: 1300, delay: k * 140, fill: "forwards", easing: "ease-in-out" });
+    for (let j = 0; j < 3; j++) {                // Punkte, Sterne und Monde auf den Linien
+      const c = document.createElementNS(NS, "circle");
+      c.setAttribute("cx", zufall(0, W)); c.setAttribute("cy", zufall(0, H)); c.setAttribute("r", zufall(10, 34));
+      c.setAttribute("fill", farben[(k + j) % farben.length]); c.setAttribute("stroke", "#111"); c.setAttribute("stroke-width", "4");
+      c.style.transformBox = "fill-box"; c.style.transformOrigin = "center"; c.style.transform = "scale(0)";
+      svg.appendChild(c);
+      c.animate([{ transform: "scale(0)" }, { transform: "scale(1.3)" }, { transform: "scale(1)" }], { duration: 500, delay: 700 + k * 140 + j * 120, fill: "forwards" });
+    }
+  }
+  document.body.appendChild(svg);
+  svg.animate([{ opacity: 1 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 3600 }).onfinish = () => svg.remove();
+  emojiRegen(["✶", "☾", "★"], 18, 40, null, m => { m.style.color = farben[Math.floor(Math.random() * farben.length)]; m.style.textShadow = "0 0 2px #111"; });
+}
+function fridaJackpot() {                        // Blumen blühen rund um den Automaten auf
+  const r = rechteckAutomat(), b = ["🌺", "🌼", "🌸", "🏵️", "🌻", "🌷"];
+  for (let k = 0; k < 26; k++) {
+    const t = k / 26 * 4, seite = Math.floor(t), f = t - seite;
+    const x = seite === 0 ? r.left + f * r.width : seite === 1 ? r.right : seite === 2 ? r.right - f * r.width : r.left;
+    const y = seite === 0 ? r.top : seite === 1 ? r.top + f * r.height : seite === 2 ? r.bottom : r.bottom - f * r.height;
+    const e = document.createElement("div");
+    e.className = "bluehen"; e.textContent = b[k % b.length];
+    e.style.left = (x - 20) + "px"; e.style.top = (y - 20) + "px"; e.style.fontSize = (1.8 + Math.random() * 1.2) + "rem";
+    document.body.appendChild(e);
+    e.animate([{ transform: "scale(0) rotate(-90deg)" }, { transform: "scale(1.4) rotate(15deg)", offset: .25 }, { transform: "scale(1) rotate(0)", offset: .35 },
+               { transform: "scale(1) rotate(0)", offset: .8 }, { transform: `translateY(${innerHeight - y}px) rotate(200deg)`, opacity: 0 }],
+              { duration: 3600, delay: k * 40, easing: "ease-in-out", fill: "backwards" }).onfinish = () => e.remove();
+  }
+  bluetenRegen(60);
+  setTimeout(papagei, 300); setTimeout(papagei, 900);
+  setTimeout(() => {                             // das Äffchen hüpft durchs Bild
+    const m = document.createElement("div");
+    m.className = "bluehen"; m.textContent = "🐒"; m.style.fontSize = "3rem"; m.style.left = "0"; m.style.top = (innerHeight - 90) + "px";
+    document.body.appendChild(m);
+    const sp = [];
+    for (let i = 0; i <= 12; i++) sp.push({ transform: `translate(${i / 12 * (innerWidth + 80) - 60}px, ${-Math.abs(Math.sin(i / 12 * Math.PI * 4)) * 120}px)` });
+    m.animate(sp, { duration: 2600, easing: "linear" }).onfinish = () => m.remove();
+  }, 700);
+}
+function picassoJackpot() {                      // der Automat zerspringt in Facetten und setzt sich neu zusammen
+  const r = rechteckAutomat(), farben = ["#2c4a7a", "#d9a441", "#8a8f99", "#e0c07a", "#5a3a22", "#3b5f8f", "#1e3a5f"];
+  const sp = 6, ze = 5, w = r.width / sp, h = r.height / ze;
+  for (let i = 0; i < sp; i++) for (let j = 0; j < ze; j++) for (let d = 0; d < 2; d++) {
+    const f = document.createElement("div");
+    f.className = "facette";
+    f.style.left = (r.left + i * w) + "px"; f.style.top = (r.top + j * h) + "px";
+    f.style.width = (w + 1) + "px"; f.style.height = (h + 1) + "px";
+    f.style.background = farben[Math.floor(Math.random() * farben.length)];
+    f.style.clipPath = d ? "polygon(0 0, 100% 0, 0 100%)" : "polygon(100% 0, 100% 100%, 0 100%)";
+    document.body.appendChild(f);
+    const dx = (i - sp / 2 + Math.random()) * 70, dy = (j - ze / 2 + Math.random()) * 70, rot = (Math.random() - .5) * 360;
+    f.animate([{ transform: "none", opacity: 0 }, { transform: "none", opacity: .92, offset: .12 },
+               { transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg) scale(.8)`, opacity: .92, offset: .45 },
+               { transform: `translate(${dx * .4}px, ${dy * .4}px) rotate(${-rot / 2}deg)`, opacity: .92, offset: .65 },
+               { transform: "none", opacity: .92, offset: .85 }, { transform: "none", opacity: 0 }],
+              { duration: 2600, easing: "ease-in-out" }).onfinish = () => f.remove();
+  }
+}
+
 // --- Legendäre Skins: Gewinn-Effekte ---
 function farbkleckse(anzahl, farben, eckig = false) {      // Miró: Kleckse, Picasso: Würfelstücke
   emojiRegen([""], anzahl, 26, null, m => {
@@ -2654,6 +2896,7 @@ function farbkleckse(anzahl, farben, eckig = false) {      // Miró: Kleckse, Pi
   });
 }
 function miroGewinn(jackpot) {
+  if (jackpot) miroJackpot();
   farbkleckse(jackpot ? 30 : 12, ["#e63946", "#1d4ed8", "#facc15", "#111", "#22a06b"]);
   emojiRegen(["✶", "☾", "★"], jackpot ? 14 : 5, 34, null, m => { m.style.color = ["#111", "#facc15", "#e63946"][Math.floor(Math.random() * 3)]; });
   SOUND.plopp();
@@ -2684,19 +2927,18 @@ function papagei() {
             { duration: 2600, easing: "ease-in-out" }).onfinish = () => p.remove();
 }
 function fridaGewinn(jackpot) {
-  bluetenRegen(jackpot ? 60 : 18);
-  if (jackpot) setTimeout(papagei, 500);
+  if (jackpot) fridaJackpot(); else bluetenRegen(18);
 }
 function picassoGewinn(jackpot) {
   const a = document.querySelector(".automat");
-  if (jackpot) { a.classList.remove("kubisch"); void a.offsetWidth; a.classList.add("kubisch"); setTimeout(() => a.classList.remove("kubisch"), 1700); }
+  if (jackpot) { a.classList.remove("kubisch"); void a.offsetWidth; a.classList.add("kubisch"); setTimeout(() => a.classList.remove("kubisch"), 1700); picassoJackpot(); }
   farbkleckse(jackpot ? 34 : 12, ["#2c4a7a", "#d9a441", "#8a8f99", "#e0c07a", "#5a3a22", "#3b5f8f"], true);
   SOUND.plopp();
 }
 function daliGewinn(jackpot) {
   const a = document.querySelector(".automat");
-  if (jackpot) { a.classList.remove("schmelzen"); void a.offsetWidth; a.classList.add("schmelzen"); setTimeout(() => a.classList.remove("schmelzen"), 1900); }
-  emojiRegen(["🥚"], jackpot ? 16 : 6, 32);
+  if (jackpot) daliJackpot();
+  else { a.classList.remove("schmelzen"); void a.offsetWidth; a.classList.add("schmelzen"); setTimeout(() => a.classList.remove("schmelzen"), 1900); }
 }
 
 // Wird bei jedem Gewinn aufgerufen
@@ -3020,6 +3262,7 @@ function timerTick() {
   const rest = Math.max(0, zeitLimit - vergangen());
   const balken = document.getElementById("timerBalken");
   balken.style.width = Math.min(100, rest / ZEIT * 100) + "%";
+  timerSkin(rest);
   const t = vergangen();
   balken.style.background = t < BONUS_SEHR_SCHNELL ? "#22c55e" : t < BONUS_SCHNELL ? "#eab308" : "#ef4444";
   const bonus = t < BONUS_SEHR_SCHNELL ? " · Bonus x2" : t < BONUS_SCHNELL ? " · Bonus x1,5" : "";
